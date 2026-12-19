@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Search for Planet X — Observatory &amp; Digital Deduction Sheet</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg-elev: #111827;
+    --bg-card: #182133;
+    --bg-hover: #212d45;
+    --border: #26344d;
+    --border-strong: #3a4d70;
+    --text: #eaf0fa;
+    --text-muted: #96a5c0;
+    --text-dim: #647491;
+    --accent: #eab308;
+    --accent-soft: rgba(234, 179, 8, 0.16);
+    --whatif: #22d3ee;
+    --whatif-soft: rgba(34, 211, 238, 0.16);
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.16);
+    --err: #f43f5e;
+    --err-soft: rgba(244, 63, 94, 0.16);
+    --warn: #fb923c;
+    --warn-soft: rgba(251, 146, 60, 0.16);
+    --c-color: #38bdf8;
+    --a-color: #f59e0b;
+    --d-color: #a78bfa;
+    --g-color: #34d399;
+    --e-color: #94a3b8;
+    --x-color: #fb7185;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f1ea;
+    --bg-elev: #fcfaf5;
+    --bg-card: #ffffff;
+    --bg-hover: #ede7da;
+    --border: #d9d0be;
+    --border-strong: #bdb096;
+    --text: #1b2230;
+    --text-muted: #556075;
+    --text-dim: #8892a4;
+    --accent: #b45309;
+    --accent-soft: rgba(180, 83, 9, 0.12);
+    --whatif: #0284c7;
+    --whatif-soft: rgba(2, 132, 199, 0.14);
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.12);
+    --err: #dc2626;
+    --err-soft: rgba(220, 38, 38, 0.12);
+    --warn: #d97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --c-color: #0284c7;
+    --a-color: #d97706;
+    --d-color: #7c3aed;
+    --g-color: #059669;
+    --e-color: #64748b;
+    --x-color: #e11d48;
+    --shadow: 0 10px 26px rgba(35, 28, 16, 0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 18px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-logo {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #243354, #0b1020);
+    border: 1.5px solid var(--x-color);
+    display: grid; place-items: center;
+    box-shadow: 0 0 14px rgba(251, 113, 133, 0.35);
+    flex-shrink: 0;
+  }
+  .brand-title { font-weight: 800; letter-spacing: 0.07em; font-size: 15px; line-height: 1.1; }
+  .brand-sub { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid rgba(234, 179, 8, 0.3);
+  }
+  .pill.verified { background: var(--ok-soft); color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
+  .pill.whatif { background: var(--whatif-soft); color: var(--whatif); border-color: rgba(34, 211, 238, 0.45); }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .mode-btn.active {
+    background: var(--bg-card);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+  }
+
+  .nav-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
+  }
+  button:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #111318; border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+  button.ok-btn { background: var(--ok); color: #052217; border-color: var(--ok); }
+  button.danger { color: var(--err); border-color: rgba(244, 63, 94, 0.35); }
+  button.danger:hover:not(:disabled) { background: var(--err-soft); border-color: var(--err); }
+  button.coach-on { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  button.whatif-on { background: var(--whatif-soft); border-color: var(--whatif); color: var(--whatif); }
+  button.sm { padding: 4px 8px; font-size: 11.5px; }
+
+  /* Main Layout */
+  .shell {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 14px 18px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(350px, 0.82fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1050px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .panel.whatif-active {
+    border-color: var(--whatif);
+    box-shadow: 0 0 0 1px var(--whatif), var(--shadow);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .btn-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+  /* What-If Banner */
+  .whatif-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--whatif-soft);
+    border: 1px dashed var(--whatif);
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+  .whatif-bar.show { display: flex; }
+
+  /* Endgame / Theory Banner */
+  .alert-banner {
+    display: none;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-direction: column;
+  }
+  .alert-banner.show { display: flex; }
+  .alert-banner.win { border-color: var(--ok); background: var(--ok-soft); }
+  .alert-banner.lose { border-color: var(--warn); background: var(--warn-soft); }
+  .alert-banner.theory { border-color: var(--accent); background: var(--accent-soft); }
+
+  /* Sky + Deduction Grid Area */
+  .sky-workspace {
+    display: grid;
+    grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    .sky-workspace { grid-template-columns: 1fr; }
+  }
+
+  .wheel-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .wheel-svg {
+    width: 100%;
+    max-width: 365px;
+    height: auto;
+    user-select: none;
+    overflow: visible;
+  }
+  .sector-wedge {
+    cursor: pointer;
+    transition: opacity 0.14s, filter 0.14s;
+  }
+  .sector-wedge:hover { filter: brightness(1.18); }
+
+  .wheel-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  /* Expert 6-Pattern Dwarf Planet Band Reference (matches physical Expert board) */
+  .dwarf-band-ref {
+    display: none;
+    width: 100%;
+    max-width: 365px;
+    background: var(--bg-card);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-top: 2px;
+  }
+  .dwarf-band-ref.show { display: block; }
+  .dbr-head {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--d-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .dbr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+  .dbr-pat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 5px;
+    border-radius: 6px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+  }
+  .dbr-slot {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .dbr-slot.is-d {
+    background: rgba(167, 139, 250, 0.24);
+    border: 1px solid var(--d-color);
+    color: var(--d-color);
+  }
+  .dbr-slot.is-end {
+    background: var(--d-color);
+    border: 1px solid var(--d-color);
+    color: #0b0f19;
+  }
+  .dbr-slot.is-gap {
+    background: transparent;
+    border: 1px dashed var(--border-strong);
+    color: var(--text-dim);
+  }
+  .dbr-note {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    line-height: 1.35;
+  }
+
+  /* Deduction Matrix Table */
+  .ded-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+  }
+  .ded-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    user-select: none;
+  }
+  .ded-table th {
+    padding: 6px 4px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+    font-weight: 800;
+    font-size: 11.5px;
+  }
+  .ded-table th .quota {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 1px;
+    color: var(--text-muted);
+  }
+  .ded-table th .quota.exact { color: var(--ok); }
+  .ded-table th .quota.over { color: var(--err); }
+
+  .ded-table td {
+    padding: 2px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .ded-table tr:last-child td { border-bottom: none; }
+  .ded-table tr.sec-visible { background: rgba(234, 179, 8, 0.045); }
+  .ded-table tr.sec-selected { background: rgba(56, 189, 248, 0.12); }
+  .ded-table tr.sec-warn { background: rgba(244, 63, 94, 0.11); }
+
+  .sec-lbl {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 7px !important;
+    white-space: nowrap;
+    cursor: pointer;
+    text-align: left !important;
+    color: var(--text-muted);
+  }
+  .sec-lbl .prime-star { color: var(--c-color); font-size: 10px; margin-left: 2px; }
+  .sec-lbl .vis-dot { color: var(--accent); font-size: 9px; margin-right: 3px; }
+  .sec-lbl .truth-tag {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #0b0f19;
+  }
+
+  .mark-cell {
+    width: 34px;
+    height: 27px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .mark-cell:hover:not(.locked) {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+  .mark-cell.locked {
+    cursor: not-allowed;
+    opacity: 0.25;
+    font-size: 11px;
+  }
+  .mark-cell.elim {
+    color: var(--text-dim);
+    background: rgba(100, 116, 145, 0.10);
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+  .mark-cell.conf {
+    border-width: 1.5px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.2);
+  }
+  .mark-cell.maybe {
+    color: var(--warn);
+    border-color: rgba(251, 146, 60, 0.5);
+    background: var(--warn-soft);
+  }
+  .mark-cell.whatif-mark {
+    outline: 1.5px dashed var(--whatif);
+    outline-offset: -1px;
+  }
+
+  /* Right Sidebar */
+  .sidebar { display: flex; flex-direction: column; gap: 14px; }
+
+  /* Rule Coach Card */
+  .coach-card {
+    display: none;
+    border-radius: 12px;
+    padding: 11px 14px;
+    border: 1px solid var(--ok);
+    background: var(--ok-soft);
+    font-size: 12.5px;
+  }
+  .coach-card.show { display: block; }
+  .coach-card.has-issues { border-color: var(--err); background: var(--err-soft); }
+  .coach-head { font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .coach-list { display: flex; flex-direction: column; gap: 5px; max-height: 155px; overflow-y: auto; }
+  .coach-item {
+    background: var(--bg-card);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    border-radius: 8px;
+    padding: 6px 9px;
+    line-height: 1.4;
+    font-size: 12px;
+  }
+  .coach-item strong { color: var(--err); }
+
+  /* Telemetry Strip */
+  .tele-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .tele-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 6px;
+    text-align: center;
+  }
+  .tele-val { font-family: var(--font-mono); font-size: 16px; font-weight: 800; line-height: 1.1; }
+  .tele-lbl { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Action Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .action-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .form-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .form-row label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+  select, input[type="text"], input[type="number"] {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+
+  .research-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .res-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 7px 9px;
+    gap: 2px;
+    text-align: left;
+    width: 100%;
+  }
+  .res-btn .rb-k { font-family: var(--font-mono); font-weight: 800; color: var(--accent); font-size: 11.5px; display: flex; justify-content: space-between; width: 100%; }
+  .res-btn .rb-t { font-size: 11px; color: var(--text-muted); font-weight: 600; line-height: 1.3; }
+  .res-btn .rb-rule { font-size: 11px; color: var(--text); font-weight: 500; line-height: 1.35; margin-top: 2px; }
+  .res-btn.revealed {
+    border-color: rgba(52, 211, 153, 0.45);
+    background: var(--ok-soft);
+    opacity: 1 !important;
+    cursor: default;
+  }
+  .res-btn.revealed .rb-k { color: var(--ok); }
+
+  /* Grid Theory Status Column */
+  .th-cell {
+    padding: 2px 5px !important;
+    text-align: left !important;
+    white-space: nowrap;
+    min-width: 66px;
+  }
+  .th-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .th-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.35;
+    border: 1px solid transparent;
+  }
+  .th-pill.owner-you {
+    background: rgba(234, 179, 8, 0.16);
+    border-color: rgba(234, 179, 8, 0.55);
+    color: var(--accent);
+  }
+  .th-pill.owner-bot {
+    background: rgba(167, 139, 250, 0.16);
+    border-color: rgba(167, 139, 250, 0.55);
+    color: var(--d-color);
+  }
+  .th-pill.res-ok {
+    background: var(--ok-soft);
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  .th-pill.res-bad {
+    background: var(--err-soft);
+    border-color: rgba(244, 63, 94, 0.45);
+    color: var(--err);
+    text-decoration: line-through;
+    opacity: 0.72;
+  }
+  .th-owner-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Clue Notebook */
+  .clue-list {
+    max-height: 270px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+  }
+  .clue-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    transition: border-color 0.12s;
+  }
+  .clue-item:hover { border-color: var(--accent); }
+  .clue-item.checked { opacity: 0.52; text-decoration: line-through; }
+  .clue-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .clue-tag.conf-x { color: var(--x-color); border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.12); }
+  .clue-tag.survey { color: var(--c-color); border-color: rgba(56,189,248,0.4); }
+  .clue-tag.target { color: var(--a-color); border-color: rgba(245,158,11,0.4); }
+  .clue-tag.peer { color: var(--ok); border-color: rgba(52,211,153,0.45); background: var(--ok-soft); }
+  .clue-tag.bot { color: var(--d-color); border-color: rgba(167,139,250,0.4); }
+
+  /* Available Theory Tokens Tray in Theory Phase Banner */
+  .token-tray {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+  .token-tray-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 2px;
+  }
+  .tk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.14s;
+  }
+  .tk-chip:hover:not(.used) { transform: translateY(-1px); filter: brightness(1.12); }
+  .tk-chip.used {
+    opacity: 0.42;
+    text-decoration: line-through;
+    cursor: default;
+    background: rgba(100, 116, 145, 0.14) !important;
+    border-style: dashed;
+  }
+  .tk-chip .tk-sec { font-size: 9.5px; opacity: 0.85; font-weight: 700; }
+
+  .empty-state { text-align: center; padding: 18px 10px; color: var(--text-dim); font-size: 12px; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(5, 8, 16, 0.75);
+    backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 15px;
+    width: 100%; max-width: 760px; max-height: 88vh;
+    display: flex; flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+  .modal.narrow { max-width: 540px; }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+  }
+  .modal-head h2 { font-size: 16px; font-weight: 800; }
+  .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; }
+
+  .book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 8px;
+  }
+  .book-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 4px;
+    text-align: left;
+  }
+  .book-card:hover { border-color: var(--accent); }
+  .book-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .book-card.solved { border-color: rgba(52, 211, 153, 0.5); background: linear-gradient(180deg, var(--bg-card), rgba(52,211,153,0.08)); }
+  .bc-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; }
+  .bc-sub { font-size: 10.5px; color: var(--text-muted); }
+
+  .rules-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .rule-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .rule-box h3 { font-size: 13px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .rule-box p { color: var(--text-muted); }
+
+  .sync-textarea {
+    width: 100%; min-height: 86px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px; color: var(--text);
+    font-family: var(--font-mono); font-size: 11.5px;
+  }
+
+  .toast {
+    position: fixed; bottom: 18px; left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: var(--bg-card); border: 1px solid var(--accent);
+    color: var(--text); padding: 8px 15px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="8.5" stroke="#eab308" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+        <circle cx="12" cy="12" r="4" fill="#fb7185"/>
+        <path d="M5 17C8 14 16 10 19 7" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">THE SEARCH FOR PLANET X</div>
+      <div class="brand-sub">
+        <span id="headerSkyInfo">Standard #1 · 12 Sectors</span>
+        <span class="pill verified" id="headerVerifyPill">✓ Verified Unambiguous</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mode-switch" role="group" aria-label="Game mode">
+    <button class="mode-btn active" data-mode="bot" title="Play offline against the built-in Rival Astronomer Bot">🤖 Vs. Bot</button>
+    <button class="mode-btn" data-mode="solo" title="Full offline game with no Bot racing you">🔭 Pure Solo</button>
+    <button class="mode-btn" data-mode="companion" title="Blank digital deduction sheet for physical board + official app">📝 Companion</button>
+  </div>
+
+  <div class="nav-actions">
+    <button id="btnBook" class="primary">📖 Sky Book <span id="bookBadge" style="font-family:var(--font-mono);font-size:11px;opacity:.85;"></span></button>
+    <button id="btnCoach" title="Optional guidance toggle (default OFF): warns when your marks break universal rules or contradict logged clues">🎓 Coach: OFF</button>
+    <button id="btnRules">❓ Rules</button>
+    <button id="btnSync">💾 Sync</button>
+    <button id="btnTheme" title="Toggle light / dark theme">☀️</button>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- LEFT PANEL: Interactive Sky Wheel & Deduction Sheet -->
+  <section id="sheetPanel" class="panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span id="skyHeading">Standard #1</span>
+        <span class="pill" id="skyModeBadge">12 Sectors</span>
+        <span class="pill whatif" id="whatifPill" style="display:none;">🧪 What-If Branch</span>
+      </div>
+      <div class="btn-group">
+        <button id="btnUndo" class="sm" title="Undo last mark (Ctrl+Z)">↩ Undo</button>
+        <button id="btnRedo" class="sm" title="Redo mark (Ctrl+Y)">↪ Redo</button>
+        <button id="btnWhatIf" class="sm" title="Test a hypothesis in a separate color; keep or discard anytime">🧪 What-If</button>
+        <button id="btnAutoCross" class="sm" title="When confirming ✓ an object in a sector, automatically cross out the other 5 objects in that sector">Auto-✕: ON</button>
+        <button id="btnClearSheet" class="sm danger" title="Clear all manual markings on your deduction sheet">Clear Sheet</button>
+      </div>
+    </div>
+
+    <div id="whatifBar" class="whatif-bar">
+      <span><strong>What-If Hypothesis Active:</strong> New marks are outlined in cyan. Test your deduction freely!</span>
+      <div class="btn-group">
+        <button id="btnWhatIfKeep" class="sm ok-btn">✓ Keep Marks</button>
+        <button id="btnWhatIfDiscard" class="sm danger">✕ Discard Branch</button>
+      </div>
+    </div>
+
+    <div id="theoryBanner" class="alert-banner theory"></div>
+    <div id="endgameBanner" class="alert-banner"></div>
+
+    <div class="sky-workspace">
+      <div class="wheel-wrap">
+        <svg id="skyWheelSvg" class="wheel-svg" viewBox="-195 -195 390 390" aria-label="Circular Sky Wheel"></svg>
+        <div class="wheel-legend">
+          <span class="legend-item"><span class="dot" style="background:var(--c-color)"></span>C Comet (★ primes)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--a-color)"></span>A Asteroid</span>
+          <span class="legend-item"><span class="dot" style="background:var(--d-color)"></span>D Dwarf</span>
+          <span class="legend-item"><span class="dot" style="background:var(--g-color)"></span>G Gas</span>
+          <span class="legend-item"><span class="dot" style="background:var(--e-color)"></span>E Empty</span>
+          <span class="legend-item"><span class="dot" style="background:var(--x-color)"></span>X Planet X</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-dim);text-align:center;">
+          Left-click grid: Blank → ✕ Eliminated → ✓ Confirmed · Right-click: ? Maybe
+        </div>
+        <div id="dwarfBandRef" class="dwarf-band-ref">
+          <div class="dbr-head">
+            <span>Dwarf Planets — Exact Band of 6 (D · · · · D)</span>
+            <span style="font-weight:600;color:var(--text-muted);">6 valid patterns</span>
+          </div>
+          <div class="dbr-grid" id="dwarfBandGrid"></div>
+          <div class="dbr-note">A Dwarf Planet sits at <strong>each end</strong> of the 6-sector band (highlighted solid), with the other 2 occupying any 2 of the 4 inner slots. Four adjacent (<code>D D D D</code>) or 5-wide clusters are <strong>not</strong> allowed.</div>
+        </div>
+      </div>
+
+      <div class="ded-table-wrap">
+        <table class="ded-table">
+          <thead>
+            <tr id="dedHeadRow"></tr>
+          </thead>
+          <tbody id="dedBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDEBAR: Rule Coach, Actions / Manual Entry, Clue Notebook -->
+  <aside class="sidebar">
+    <!-- Optional Rule & Contradiction Coach (Default OFF) -->
+    <div id="coachCard" class="coach-card">
+      <div class="coach-head">
+        <span id="coachTitle">🎓 Rule Coach</span>
+        <span id="coachCount" style="font-family:var(--font-mono);font-size:11px;"></span>
+      </div>
+      <div id="coachList" class="coach-list"></div>
+    </div>
+
+    <!-- Play Mode Controls (Vs. Bot & Pure Solo) -->
+    <div id="playPanel" class="panel">
+      <div class="panel-head" style="margin-bottom:8px;">
+        <div class="panel-title" style="font-size:13.5px;">🔭 Observatory Actions</div>
+        <div class="btn-group">
+          <select id="startDiffSelect" title="Starting clues difficulty (restarts sky)" style="font-size:11.5px;padding:3px 6px;">
+            <option value="12">Youth (12 clues)</option>
+            <option value="8" selected>Experienced (8 clues)</option>
+            <option value="4">Genius (4 clues)</option>
+            <option value="0">Master (0 clues)</option>
+          </select>
+          <select id="botDiffSelect" title="Bot strength" style="font-size:11.5px;padding:3px 6px;">
+            <option value="casual" selected>Casual Bot</option>
+            <option value="sharp">Sharp Bot</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tele-grid">
+        <div class="tele-box">
+          <div class="tele-val" id="teleTime">0</div>
+          <div class="tele-lbl">Your Time</div>
+        </div>
+        <div class="tele-box" id="teleBotBox">
+          <div class="tele-val" id="teleBotTime">0</div>
+          <div class="tele-lbl">Bot Time</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-val" id="teleVis">S1–S6</div>
+          <div class="tele-lbl">Visible Sky</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-val" id="teleTargets">2</div>
+          <div class="tele-lbl">Targets Left</div>
+        </div>
+      </div>
+
+      <div class="tabs" id="actionTabs">
+        <button class="tab-btn active" data-act="survey">Survey</button>
+        <button class="tab-btn" data-act="target">Target</button>
+        <button class="tab-btn" data-act="locate">✦ Locate X</button>
+      </div>
+
+      <div id="actionBody" class="action-box"></div>
+    </div>
+
+    <!-- Dedicated Always-Open Research Topics & Conferences Pane -->
+    <div id="researchPanel" class="panel">
+      <div class="panel-head" style="margin-bottom:8px;">
+        <div class="panel-title" style="font-size:13.5px;">📚 Research Topics <span style="font-size:11px;font-weight:600;color:var(--text-muted);">+1 time</span></div>
+        <div class="btn-group" id="confPills"></div>
+      </div>
+      <div id="researchBody"></div>
+    </div>
+
+    <!-- Companion Mode Controls (Manual tabletop sheet entry) -->
+    <div id="companionPanel" class="panel" style="display:none;">
+      <div class="panel-head" style="margin-bottom:8px;">
+        <div class="panel-title" style="font-size:13.5px;">📝 Companion Sheet Setup</div>
+        <div class="btn-group">
+          <button id="btnComp12" class="sm primary">12 Sectors</button>
+          <button id="btnComp18" class="sm">18 Sectors</button>
+          <button id="btnCompReset" class="sm danger">New Sheet</button>
+        </div>
+      </div>
+      <div class="tabs" id="compTabs">
+        <button class="tab-btn active" data-comp="survey">+ Survey</button>
+        <button class="tab-btn" data-comp="target">+ Target</button>
+        <button class="tab-btn" data-comp="start">+ Start Clue</button>
+        <button class="tab-btn" data-comp="rule">+ Research/X</button>
+      </div>
+      <div id="compBody" class="action-box"></div>
+    </div>
+
+    <!-- Clue Notebook -->
+    <div class="panel">
+      <div class="panel-head" style="margin-bottom:8px;">
+        <div class="panel-title" style="font-size:13.5px;">📒 Clue Notebook</div>
+        <div class="btn-group">
+          <button id="btnApplyStart" class="sm" title="Cross off all logged Starting Info eliminations on your sheet">Apply Start ✕</button>
+          <button id="btnRestartSky" class="sm" title="Restart current sky from time 0">↺ Restart</button>
+        </div>
+      </div>
+      <div class="tabs" id="logTabs">
+        <button class="tab-btn active" data-log="all">All</button>
+        <button class="tab-btn" data-log="scans">Scans</button>
+        <button class="tab-btn" data-log="rules">Research &amp; X</button>
+        <button class="tab-btn" data-log="theories">Theories</button>
+      </div>
+      <div id="clueList" class="clue-list"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- Sky Book Modal -->
+<div id="bookModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📖 Verified Unambiguous Sky Book &amp; Generator</h2>
+      <button class="sm" data-close="bookModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div class="btn-group" id="bookVolTabs">
+          <button class="primary" data-bvol="1">Standard (12 Sectors · 24 Skies)</button>
+          <button data-bvol="2">Expert (18 Sectors · 16 Skies)</button>
+        </div>
+        <div class="btn-group">
+          <button id="btnGenStd" class="sm">🎲 Endless 12</button>
+          <button id="btnGenExp" class="sm">🎲 Endless 18</button>
+        </div>
+      </div>
+      <div id="bookProgressText" style="font-size:12.5px;color:var(--text-muted);"></div>
+      <div id="bookGrid" class="book-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div id="rulesModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>❓ Rules Reference — The Search for Planet X</h2>
+      <button class="sm" data-close="rulesModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="rules-list">
+        <div class="rule-box">
+          <h3><span style="color:var(--c-color)">C</span> Comets (2) — 3 pts</h3>
+          <p>Can <strong>only</strong> appear in prime-numbered sectors: <strong>2, 3, 5, 7, 11</strong> (Standard) plus <strong>13, 17</strong> (Expert). Non-prime slots are pre-locked.</p>
+        </div>
+        <div class="rule-box">
+          <h3><span style="color:var(--a-color)">A</span> Asteroids (4) — 2 pts</h3>
+          <p>Every Asteroid must be <strong>adjacent to at least one other Asteroid</strong> (forming two pairs of 2, or one contiguous block of 4).</p>
+        </div>
+        <div class="rule-box">
+          <h3><span style="color:var(--d-color)">D</span> Dwarf Planets (1 Std / 4 Exp) — 2 / 4 pts</h3>
+          <p><strong>Never adjacent to Planet X.</strong> In Expert mode (18 sectors), all 4 Dwarf Planets must bound a region of <strong>exact width 6</strong> (<code>D · · · · D</code>) with a Dwarf Planet at each end and 2 in the 4 inner slots—giving 6 possible arrangements (4 adjacent <code>D D D D</code> is invalid!).</p>
+        </div>
+        <div class="rule-box">
+          <h3><span style="color:var(--g-color)">G</span> Gas Clouds (2) — 4 pts</h3>
+          <p>Every Gas Cloud must be <strong>adjacent to at least one Truly Empty sector</strong>. (Planet X does <em>not</em> satisfy this rule!)</p>
+        </div>
+        <div class="rule-box">
+          <h3><span style="color:var(--e-color)">E</span> Truly Empty (2 Std / 5 Exp)</h3>
+          <p>Empty sectors appear empty when Targeted. No theory tokens are submitted for Empty or Planet X.</p>
+        </div>
+        <div class="rule-box">
+          <h3><span style="color:var(--x-color)">X</span> Planet X (1) — +10 pts</h3>
+          <p><strong>Never adjacent to a Dwarf Planet.</strong> Always <em>appears empty</em> when Targeted and never counts in Surveys. Locate it by naming its sector and both adjacent objects!</p>
+        </div>
+      </div>
+      <div class="rule-box">
+        <h3>Expert Mode: The 6 Possible Dwarf Planet Band Arrangements (<code style="color:var(--d-color)">D · · · · D</code>)</h3>
+        <p style="margin-bottom:8px;">Because the 4 Dwarf Planets must <strong>bound a band of exactly 6 sectors</strong> (a Dwarf Planet on both outer ends, with the remaining 2 placed in any 2 of the 4 interior sectors), there are exactly 6 legal shapes (shown below as on the physical Expert board). Clusters of 4 adjacent or 5-wide Dwarf Planets are never valid:</p>
+        <div class="dbr-grid" id="rulesDwarfGrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));"></div>
+      </div>
+      <div class="rule-box">
+        <h3>Time Costs, Visible Sky &amp; Theories</h3>
+        <p>
+          • <strong>Visible Sky:</strong> Surveys &amp; Targets must fall inside the glowing visible half of the sky (6 sectors Standard / 9 sectors Expert).<br>
+          • <strong>Survey:</strong> 1–3 sectors = 4 time · 4–5 (or 4–6 Exp) = 3 time · 6 (or 7–9 Exp) = 2 time.<br>
+          • <strong>Target:</strong> 4 time (max 2 per game). <strong>Research (A–F):</strong> 1 time (cannot do twice in a row). <strong>Locate X:</strong> 5 time.<br>
+          • <strong>Theory Phase:</strong> Triggers every 3 time ticks. Submit theories (1 Std / up to 2 Exp) for Peer Review (+1 bonus if you are first to submit a correct theory on that sector; wrong theories cost +1 time!).<br>
+          • <strong>Rule Coach (Default OFF):</strong> Toggle ON anytime in the header to catch accidental rule slips (like Planet X next to a Dwarf Planet) or contradictions with your logged clues.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sync Modal -->
+<div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h2>💾 Offline Progress &amp; Laptop Sync</h2>
+      <button class="sm" data-close="syncModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">
+        Progress auto-saves locally in your browser. Copy the code or export a <code>.json</code> backup to sync solved skies between your desktop and laptop.
+      </p>
+      <div class="btn-group">
+        <button id="btnCopySync" class="primary">📋 Copy Save Code</button>
+        <button id="btnExportJson">⬇ Download .json</button>
+        <button id="btnImportJson">⬆ Import .json</button>
+        <input id="fileImport" type="file" accept=".json,application/json" style="display:none">
+      </div>
+      <textarea id="syncBox" class="sync-textarea" placeholder="Paste save code here..."></textarea>
+      <div style="display:flex;justify-content:space-between;">
+        <button id="btnResetAll" class="danger">Reset Progress</button>
+        <button id="btnMergeSync" class="primary">Merge Save Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PUZZLE_BOOK = __PUZZLE_BOOK_JSON__;
+  const STORAGE_KEY = 'planetx_observatory_save_v1';
+
+  const OBJ = [
+    { id: 0, code: 'C', name: 'Comet', plural: 'Comets', color: 'var(--c-color)', hex: '#38bdf8' },
+    { id: 1, code: 'A', name: 'Asteroid', plural: 'Asteroids', color: 'var(--a-color)', hex: '#f59e0b' },
+    { id: 2, code: 'D', name: 'Dwarf Planet', plural: 'Dwarf Planets', color: 'var(--d-color)', hex: '#a78bfa' },
+    { id: 3, code: 'G', name: 'Gas Cloud', plural: 'Gas Clouds', color: 'var(--g-color)', hex: '#34d399' },
+    { id: 4, code: 'E', name: 'Truly Empty', plural: 'Truly Empty', color: 'var(--e-color)', hex: '#94a3b8' },
+    { id: 5, code: 'X', name: 'Planet X', plural: 'Planet X', color: 'var(--x-color)', hex: '#fb7185' }
+  ];
+  const C = 0, A = 1, D = 2, G = 3, E = 4, X = 5;
+  const PRIMES = new Set([2, 3, 5, 7, 11, 13, 17]);
+  const D_PATTERNS_6 = [
+    [0, 1, 2, 5],
+    [0, 1, 3, 5],
+    [0, 1, 4, 5],
+    [0, 2, 3, 5],
+    [0, 2, 4, 5],
+    [0, 3, 4, 5]
+  ];
+  function indef(t) { return (t === A ? 'an ' : 'a ') + OBJ[t].name; }
+
+  function quotasFor(N) {
+    return N === 18 ? [2, 4, 4, 2, 5, 1] : [2, 4, 1, 2, 2, 1];
+  }
+  function theoryPointsFor(N, obj) {
+    if (obj === A) return 2;
+    if (obj === C) return 3;
+    if (obj === G) return 4;
+    if (obj === D) return N === 18 ? 4 : 2;
+    return 0;
+  }
+  function isPrimeSec(s1) { return PRIMES.has(s1); }
+  function leftOf(N, i) { return (i - 1 + N) % N; }
+  function rightOf(N, i) { return (i + 1) % N; }
+  function oppOf(N, i) { return (i + N / 2) % N; }
+  function circDist(N, i, j) { const d = Math.abs(i - j); return Math.min(d, N - d); }
+  function fitsInBand(N, idxs, band) {
+    if (idxs.length === 0) return true;
+    for (let s = 0; s < N; s++) {
+      let ok = true;
+      for (const i of idxs) {
+        if (((i - s + N) % N) >= band) { ok = false; break; }
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+  function minBandSize(N, idxs) {
+    if (idxs.length <= 1) return idxs.length;
+    for (let b = idxs.length; b <= N; b++) {
+      if (fitsInBand(N, idxs, b)) return b;
+    }
+    return N;
+  }
+  function visibleSectors(N, timePos) {
+    const start = ((timePos % N) + N) % N;
+    const len = N / 2;
+    const arr = [];
+    for (let k = 0; k < len; k++) arr.push((start + k) % N);
+    return arr;
+  }
+  function sectorRangeList(N, start0, end0) {
+    const res = [];
+    let cur = start0;
+    for (let guard = 0; guard < N; guard++) {
+      res.push(cur);
+      if (cur === end0) break;
+      cur = (cur + 1) % N;
+    }
+    return res;
+  }
+  function surveyCost(N, len) {
+    if (N === 18) return len <= 3 ? 4 : (len <= 6 ? 3 : 2);
+    return len <= 3 ? 4 : (len <= 5 ? 3 : 2);
+  }
+
+  // === IN-BROWSER VERIFIED SKY GENERATOR (Endless Mode) ===
+  function validateSkyJS(sky) {
+    const N = sky.length, isExp = N === 18;
+    const cnt = [0, 0, 0, 0, 0, 0], dIdx = [];
+    for (let i = 0; i < N; i++) {
+      const t = sky[i];
+      cnt[t]++;
+      if (t === C && !isPrimeSec(i + 1)) return false;
+      if (t === D) dIdx.push(i);
+    }
+    const q = quotasFor(N);
+    for (let t = 0; t < 6; t++) if (cnt[t] !== q[t]) return false;
+    if (isExp && minBandSize(N, dIdx) !== 6) return false;
+    for (let i = 0; i < N; i++) {
+      const t = sky[i], l = sky[leftOf(N, i)], r = sky[rightOf(N, i)];
+      if (t === A && l !== A && r !== A) return false;
+      if (t === G && l !== E && r !== E) return false;
+      if (t === X && (l === D || r === D)) return false;
+    }
+    return true;
+  }
+
+  function evalClueJS(sky, c) {
+    const N = sky.length;
+    const pos1 = [], pos2 = [];
+    for (let i = 0; i < N; i++) {
+      if (sky[i] === c.t1) pos1.push(i);
+      if (c.t2 >= 0 && sky[i] === c.t2) pos2.push(i);
+    }
+    switch (c.kind) {
+      case 'ALL_ADJ': return pos1.length > 0 && pos1.every(i => sky[leftOf(N, i)] === c.t2 || sky[rightOf(N, i)] === c.t2);
+      case 'NONE_ADJ': return pos1.every(i => sky[leftOf(N, i)] !== c.t2 && sky[rightOf(N, i)] !== c.t2);
+      case 'ALL_OPP': return pos1.length > 0 && pos1.every(i => sky[oppOf(N, i)] === c.t2);
+      case 'NONE_OPP': return pos1.every(i => sky[oppOf(N, i)] !== c.t2);
+      case 'SOME_OPP': return pos1.some(i => sky[oppOf(N, i)] === c.t2);
+      case 'WITHIN_BAND': return fitsInBand(N, pos1, c.param);
+      case 'ALL_WITHIN_DIST': return pos1.length > 0 && pos1.every(i => pos2.some(j => circDist(N, i, j) <= c.param));
+      case 'X_ADJ': return sky[leftOf(N, pos1[0])] === c.t2 || sky[rightOf(N, pos1[0])] === c.t2;
+      case 'X_NOT_ADJ': return sky[leftOf(N, pos1[0])] !== c.t2 && sky[rightOf(N, pos1[0])] !== c.t2;
+      case 'X_OPP': return sky[oppOf(N, pos1[0])] === c.t2;
+      case 'X_NOT_OPP': return sky[oppOf(N, pos1[0])] !== c.t2;
+      case 'X_WITHIN_DIST': return pos2.some(j => circDist(N, pos1[0], j) <= c.param);
+      case 'X_NOT_WITHIN_DIST': return pos2.every(j => circDist(N, pos1[0], j) > c.param);
+      default: return true;
+    }
+  }
+
+  function countValidXJS(sky, clues) {
+    const N = sky.length;
+    const xe = [];
+    for (let i = 0; i < N; i++) if (sky[i] === X || sky[i] === E) xe.push(i);
+    let valid = 0;
+    const test = sky.slice();
+    for (const cand of xe) {
+      for (const p of xe) test[p] = E;
+      test[cand] = X;
+      if (!validateSkyJS(test)) continue;
+      if (!clues || clues.every(cl => evalClueJS(test, cl))) valid++;
+    }
+    return valid;
+  }
+
+  function shuffleArr(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function generateEndlessSkyJS(N) {
+    const isExp = N === 18;
+    const primes = isExp ? [1, 2, 4, 6, 10, 12, 16] : [1, 2, 4, 6, 10];
+    const t0 = performance.now();
+    for (let tries = 0; tries < 2500; tries++) {
+      const sky = new Array(N).fill(-1);
+      const p1 = primes[Math.floor(Math.random() * primes.length)];
+      const p2 = primes[Math.floor(Math.random() * primes.length)];
+      if (p1 === p2) continue;
+      sky[p1] = C; sky[p2] = C;
+
+      let okA = true;
+      if (Math.random() < 0.25) {
+        const s = Math.floor(Math.random() * N);
+        for (let k = 0; k < 4; k++) {
+          const idx = (s + k) % N;
+          if (sky[idx] !== -1) { okA = false; break; }
+          sky[idx] = A;
+        }
+      } else {
+        for (let pair = 0; pair < 2 && okA; pair++) {
+          let placed = false;
+          for (let t = 0; t < 20; t++) {
+            const s = Math.floor(Math.random() * N), s2 = (s + 1) % N;
+            if (sky[s] === -1 && sky[s2] === -1) { sky[s] = A; sky[s2] = A; placed = true; break; }
+          }
+          if (!placed) okA = false;
+        }
+      }
+      if (!okA) continue;
+
+      if (isExp) {
+        const bs = Math.floor(Math.random() * N);
+        const pat = D_PATTERNS_6[Math.floor(Math.random() * D_PATTERNS_6.length)];
+        let okD = true;
+        for (let k = 0; k < 4; k++) {
+          if (sky[(bs + pat[k]) % N] !== -1) { okD = false; break; }
+        }
+        if (!okD) continue;
+        for (let k = 0; k < 4; k++) sky[(bs + pat[k]) % N] = D;
+      } else {
+        const av = [];
+        for (let i = 0; i < N; i++) if (sky[i] === -1) av.push(i);
+        sky[av[Math.floor(Math.random() * av.length)]] = D;
+      }
+      const rem = [];
+      for (let i = 0; i < N; i++) if (sky[i] === -1) rem.push(i);
+      shuffleArr(rem);
+      sky[rem[0]] = G; sky[rem[1]] = G; sky[rem[2]] = X;
+      for (let k = 3; k < rem.length; k++) sky[rem[k]] = E;
+      if (!validateSkyJS(sky)) continue;
+      if (countValidXJS(sky, null) < 2) continue;
+
+      // Build X clues
+      const xPool = [];
+      for (const t of [C, A, D, G]) {
+        if (t !== D) {
+          const c1 = { kind: 'X_ADJ', t1: X, t2: t, param: 0, topic: 'Planet X', text: `Planet X is adjacent to at least one ${OBJ[t].name}.` };
+          if (evalClueJS(sky, c1)) xPool.push(c1);
+          const c2 = { kind: 'X_NOT_ADJ', t1: X, t2: t, param: 0, topic: 'Planet X', text: `Planet X is NOT adjacent to any ${OBJ[t].name}.` };
+          if (evalClueJS(sky, c2)) xPool.push(c2);
+        }
+        const c3 = { kind: 'X_OPP', t1: X, t2: t, param: 0, topic: 'Planet X', text: `Planet X is directly opposite a ${OBJ[t].name}.` };
+        if (evalClueJS(sky, c3)) xPool.push(c3);
+        const c4 = { kind: 'X_NOT_OPP', t1: X, t2: t, param: 0, topic: 'Planet X', text: `Planet X is NOT directly opposite a ${OBJ[t].name}.` };
+        if (evalClueJS(sky, c4)) xPool.push(c4);
+        for (const dist of [2, 3]) {
+          if (dist === 3 && N === 12 && t === A) continue;
+          const c5 = { kind: 'X_WITHIN_DIST', t1: X, t2: t, param: dist, topic: 'Planet X', text: `Planet X is within ${dist} sectors of a ${OBJ[t].name}.` };
+          if (evalClueJS(sky, c5)) xPool.push(c5);
+          const c6 = { kind: 'X_NOT_WITHIN_DIST', t1: X, t2: t, param: dist, topic: 'Planet X', text: `Planet X is NOT within ${dist} sectors of any ${OBJ[t].name}.` };
+          if (evalClueJS(sky, c6)) xPool.push(c6);
+        }
+      }
+      shuffleArr(xPool);
+      let x1 = null, x2 = null;
+      for (let i = 0; i < xPool.length && !x1; i++) {
+        for (let j = i + 1; j < xPool.length && !x1; j++) {
+          if (xPool[i].t2 === xPool[j].t2) continue;
+          if (countValidXJS(sky, [xPool[i], xPool[j]]) === 1) { x1 = xPool[i]; x2 = xPool[j]; }
+        }
+      }
+      if (!x1) continue;
+
+      // Build 6 Research clues
+      const rPool = [];
+      for (const t1 of [C, A, D, G]) {
+        for (const t2 of [C, A, D, G]) {
+          if (t1 === t2) continue;
+          const topic = t1 < t2 ? `${OBJ[t1].plural} & ${OBJ[t2].plural}` : `${OBJ[t2].plural} & ${OBJ[t1].plural}`;
+          const ca = { kind: 'ALL_ADJ', t1, t2, param: 0, topic, text: (t1 === D && !isExp) ? `The Dwarf Planet is adjacent to a ${OBJ[t2].name}.` : `Every ${OBJ[t1].name} is adjacent to at least one ${OBJ[t2].name}.` };
+          if (evalClueJS(sky, ca)) rPool.push(ca);
+          if (t1 < t2) {
+            const cn = { kind: 'NONE_ADJ', t1, t2, param: 0, topic, text: `No ${OBJ[t1].name} is adjacent to a ${OBJ[t2].name}.` };
+            if (evalClueJS(sky, cn)) rPool.push(cn);
+            const cno = { kind: 'NONE_OPP', t1, t2, param: 0, topic, text: `No ${OBJ[t1].name} is directly opposite a ${OBJ[t2].name}.` };
+            if (evalClueJS(sky, cno)) rPool.push(cno);
+            const cso = { kind: 'SOME_OPP', t1, t2, param: 0, topic, text: `At least one ${OBJ[t1].name} is directly opposite a ${OBJ[t2].name}.` };
+            if (evalClueJS(sky, cso)) rPool.push(cso);
+          }
+          const cw = { kind: 'ALL_WITHIN_DIST', t1, t2, param: 2, topic, text: (t1 === D && !isExp) ? `The Dwarf Planet is within 2 sectors of a ${OBJ[t2].name}.` : `Every ${OBJ[t1].name} is within 2 sectors of a ${OBJ[t2].name}.` };
+          if (evalClueJS(sky, cw)) rPool.push(cw);
+        }
+      }
+      shuffleArr(rPool);
+      const research = [], usedTop = new Set();
+      for (const rc of rPool) {
+        if (research.length >= 6) break;
+        if (usedTop.has(rc.topic)) continue;
+        usedTop.add(rc.topic);
+        research.push(rc);
+      }
+      if (research.length < 6) continue;
+
+      const sp = [];
+      for (let s = 0; s < N; s++) {
+        for (const t of [C, A, D, G, E]) {
+          if (sky[s] === t) continue;
+          if (t === C && !isPrimeSec(s + 1)) continue;
+          sp.push([s, t]);
+        }
+      }
+      shuffleArr(sp);
+      const startClues = [], usedS = new Set();
+      for (const it of sp) { if (startClues.length < 14 && !usedS.has(it[0])) { usedS.add(it[0]); startClues.push(it); } }
+      for (const it of sp) { if (startClues.length < 14 && !startClues.includes(it)) startClues.push(it); }
+
+      return {
+        id: null, vol: isExp ? 2 : 1, volName: isExp ? 'Endless Expert' : 'Endless Standard',
+        num: Math.floor(1000 + Math.random() * 9000), sectors: N, sky,
+        research, conferences: [x1, x2], startClues,
+        verifiedMs: Math.max(1, Math.round(performance.now() - t0))
+      };
+    }
+    return null;
+  }
+
+  // === SAVE DATA ===
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return {
+          theme: p.theme || 'dark',
+          records: p.records || {},
+          lastBookId: p.lastBookId || 1,
+          coachOn: !!p.coachOn,
+          autoCross: p.autoCross !== false
+        };
+      }
+    } catch (_) {}
+    return { theme: 'dark', records: {}, lastBookId: 1, coachOn: false, autoCross: true };
+  }
+  let saveData = loadSave();
+  function persistSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (_) {}
+  }
+
+  // === STATE ===
+  const state = {
+    mode: 'bot',           // 'bot' | 'solo' | 'companion'
+    puzzle: null,          // current puzzle object (or null in companion)
+    N: 12,                 // 12 or 18
+    marks: [],             // N x 6: '' | 'x' | 'ok' | '?'
+    whatIfActive: false,
+    whatIfBase: null,      // deep clone of marks before entering What-If
+    undoStack: [],
+    redoStack: [],
+    selectedSector: null,
+    hoverArc: null,        // array of sector indices highlighted on wheel
+    coachIssues: [],       // [{ msg, sectors }]
+    warnSectors: new Set(),
+    activeActionTab: 'survey',
+    activeCompTab: 'survey',
+    activeLogTab: 'all',
+    activeBookVol: 1,
+    // Play state
+    startClueCount: 8,
+    botDiff: 'casual',
+    playerTime: 0,
+    botTime: 0,
+    targetsLeft: 2,
+    lastWasResearch: false,
+    botLastWasResearch: false,
+    revealedResearch: [false, false, false, false, false, false],
+    revealedConf: [false, false],
+    nextTheoryTime: 3,
+    pendingTheoryPhase: false,
+    theoriesSubmittedThisPhase: 0,
+    theories: [],          // { owner: 'you'|'bot', sector, obj, submittedAt, step: 0..3, resolved: bool, correct: bool, firstBonus: bool }
+    clues: [],             // { id, kind: 'start'|'survey'|'target'|'research'|'conf'|'bot'|'locate', text, checked, data }
+    gameOver: false,
+    winner: null,          // 'you' | 'bot' | 'tie' | 'solo-win'
+    playerLocated: false,
+    botLocated: false,
+    finalScores: null,
+    // Form remembered values
+    surveyObj: A,
+    surveyStart: 0,
+    surveyEnd: 3
+  };
+
+  const $ = (id) => document.getElementById(id);
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => t.classList.remove('show'), 2700);
+  }
+
+  function makeEmptyMarks(N) {
+    return Array.from({ length: N }, (_, s) =>
+      Array.from({ length: 6 }, (_, obj) => (obj === C && !isPrimeSec(s + 1)) ? 'lock' : '')
+    );
+  }
+  function cloneMarks(m) { return m.map(row => row.slice()); }
+
+  function pushUndo() {
+    state.undoStack.push(cloneMarks(state.marks));
+    if (state.undoStack.length > 80) state.undoStack.shift();
+    state.redoStack = [];
+  }
+
+  // === START / LOAD PUZZLE ===
+  function startPuzzle(puzzle) {
+    state.puzzle = puzzle;
+    state.N = puzzle.sectors;
+    state.marks = makeEmptyMarks(state.N);
+    state.whatIfActive = false;
+    state.whatIfBase = null;
+    state.undoStack = [];
+    state.redoStack = [];
+    state.selectedSector = null;
+    state.hoverArc = null;
+
+    state.playerTime = 0;
+    state.botTime = 0;
+    state.targetsLeft = 2;
+    state.lastWasResearch = false;
+    state.botLastWasResearch = false;
+    state.revealedResearch = [false, false, false, false, false, false];
+    state.revealedConf = [false, false];
+    state.nextTheoryTime = state.N === 18 ? 4 : 3;
+    state.pendingTheoryPhase = false;
+    state.theoriesSubmittedThisPhase = 0;
+    state.theories = [];
+    state.clues = [];
+    state.gameOver = false;
+    state.winner = null;
+    state.playerLocated = false;
+    state.botLocated = false;
+    state.finalScores = null;
+    state.surveyObj = A;
+    state.surveyStart = 0;
+    state.surveyEnd = Math.min(3, state.N / 2 - 1);
+
+    if (puzzle.id) {
+      saveData.lastBookId = puzzle.id;
+      state.activeBookVol = puzzle.vol;
+      persistSave();
+    }
+
+    // Seed starting clues
+    const count = Math.min(state.startClueCount, puzzle.startClues.length);
+    for (let i = 0; i < count; i++) {
+      const [s, obj] = puzzle.startClues[i];
+      state.clues.push({
+        id: 'start_' + i,
+        kind: 'start',
+        text: `Sector ${s + 1} does NOT contain ${indef(obj)}.`,
+        checked: false,
+        data: { sector: s, obj }
+      });
+    }
+
+    renderAll();
+  }
+
+  function startCompanionSheet(N) {
+    state.N = N;
+    state.marks = makeEmptyMarks(N);
+    state.whatIfActive = false;
+    state.whatIfBase = null;
+    state.undoStack = [];
+    state.redoStack = [];
+    state.clues = [];
+    state.theories = [];
+    state.selectedSector = null;
+    state.hoverArc = null;
+    state.gameOver = false;
+    state.pendingTheoryPhase = false;
+    renderAll();
+  }
+
+  // === RULE & CONTRADICTION COACH (Default OFF) ===
+  function evaluateCoach() {
+    const N = state.N;
+    const issues = [];
+    const warnSectors = new Set();
+    const addIssue = (title, detail, secs) => {
+      issues.push({ title, detail, sectors: secs || [] });
+      for (const s of (secs || [])) warnSectors.add(s);
+    };
+
+    const isConf = (s, t) => state.marks[s][t] === 'ok';
+    const isElim = (s, t) => {
+      const v = state.marks[s][t];
+      if (v === 'lock' || v === 'x') return true;
+      for (let o = 0; o < 6; o++) if (o !== t && state.marks[s][o] === 'ok') return true;
+      return false;
+    };
+    const isPoss = (s, t) => !isElim(s, t);
+
+    // 1. Per-sector sanity
+    for (let s = 0; s < N; s++) {
+      const confs = [];
+      let poss = 0;
+      for (let t = 0; t < 6; t++) {
+        if (isConf(s, t)) confs.push(t);
+        if (isPoss(s, t)) poss++;
+      }
+      if (confs.length > 1) {
+        addIssue(`Sector ${s + 1} Conflict`, `Multiple objects (${confs.map(t => OBJ[t].name).join(', ')}) are confirmed in Sector ${s + 1}.`, [s]);
+      } else if (poss === 0) {
+        addIssue(`Sector ${s + 1} Empty`, `All 6 object types are eliminated in Sector ${s + 1}—one must occupy it.`, [s]);
+      }
+    }
+
+    // 2. Object Quotas
+    const quotas = quotasFor(N);
+    for (let t = 0; t < 6; t++) {
+      const confSecs = [], possSecs = [];
+      for (let s = 0; s < N; s++) {
+        if (isConf(s, t)) confSecs.push(s);
+        if (isPoss(s, t)) possSecs.push(s);
+      }
+      if (confSecs.length > quotas[t]) {
+        addIssue(`${OBJ[t].plural} Limit Exceeded`, `You confirmed ${confSecs.length} ${OBJ[t].plural}, but this sky has exactly ${quotas[t]}.`, confSecs);
+      }
+      if (possSecs.length < quotas[t]) {
+        addIssue(`Not Enough ${OBJ[t].plural}`, `Only ${possSecs.length} possible sector(s) remain for ${quotas[t]} ${OBJ[t].plural}.`, []);
+      }
+    }
+
+    // 3. Universal Rules
+    for (let s = 0; s < N; s++) {
+      const l = leftOf(N, s), r = rightOf(N, s);
+      if (isConf(s, X)) {
+        if (isConf(l, D)) addIssue(`Planet X & Dwarf Planet Rule`, `Planet X (S${s + 1}) can NEVER be adjacent to a Dwarf Planet (S${l + 1})!`, [s, l]);
+        if (isConf(r, D)) addIssue(`Planet X & Dwarf Planet Rule`, `Planet X (S${s + 1}) can NEVER be adjacent to a Dwarf Planet (S${r + 1})!`, [s, r]);
+      }
+      if (isConf(s, A)) {
+        if (!isPoss(l, A) && !isPoss(r, A)) {
+          addIssue(`Asteroid Pairs Rule`, `Asteroid in S${s + 1} must be adjacent to another Asteroid, but both S${l + 1} and S${r + 1} have Asteroids eliminated.`, [s, l, r]);
+        }
+      }
+      if (isConf(s, G)) {
+        if (!isPoss(l, E) && !isPoss(r, E)) {
+          addIssue(`Gas Cloud Rule`, `Gas Cloud in S${s + 1} must be adjacent to a Truly Empty sector (Planet X doesn't count!), but Empty is eliminated in both S${l + 1} and S${r + 1}.`, [s, l, r]);
+        }
+      }
+    }
+    if (N === 18) {
+      const confD = [];
+      for (let s = 0; s < N; s++) if (isConf(s, D)) confD.push(s);
+      // Check whether at least one of the 6 official exact-6-band patterns (D _ _ _ _ D)
+      // at some rotation fits all confirmed D's and uses only non-eliminated D slots!
+      let anyExact6Fits = false;
+      for (let start = 0; start < N && !anyExact6Fits; start++) {
+        for (const pat of D_PATTERNS_6) {
+          const slots = pat.map(off => (start + off) % N);
+          if (slots.every(sl => isPoss(sl, D)) && confD.every(cs => slots.includes(cs))) {
+            anyExact6Fits = true;
+            break;
+          }
+        }
+      }
+      if (!anyExact6Fits) {
+        if (confD.length === 4 && minBandSize(N, confD) < 6) {
+          addIssue(`Expert Dwarf Band Rule (Exact 6)`, `Your 4 confirmed Dwarf Planets (${confD.map(s => 'S' + (s + 1)).join(', ')}) span only ${minBandSize(N, confD)} sectors. In Expert mode, they must bound a band of EXACTLY 6 sectors (D · · · · D with a Dwarf Planet at each end—4 adjacent or 5-wide clusters are invalid!).`, confD);
+        } else if (confD.length >= 2 && !fitsInBand(N, confD, 6)) {
+          addIssue(`Expert Dwarf Band Rule (Exact 6)`, `Confirmed Dwarf Planets (${confD.map(s => 'S' + (s + 1)).join(', ')}) span wider than 6 sectors—they must form one of the 6 exact D · · · · D patterns.`, confD);
+        } else {
+          addIssue(`Expert Dwarf Band Rule (Exact 6)`, `No valid 6-sector Dwarf Planet arrangement (D · · · · D with a Dwarf Planet at each end) can fit your current Dwarf Planet marks and eliminations.`, confD);
+        }
+      }
+    }
+
+    // 4. Clue Contradictions
+    for (const cl of state.clues) {
+      if (cl.kind === 'start' && cl.data) {
+        const { sector, obj } = cl.data;
+        if (isConf(sector, obj)) {
+          addIssue(`Starting Clue Contradiction`, `Starting info says S${sector + 1} cannot contain ${OBJ[obj].name}, but you confirmed it there.`, [sector]);
+        }
+      } else if (cl.kind === 'survey' && cl.data) {
+        const { sectors, obj, count } = cl.data;
+        let conf = 0, poss = 0;
+        for (const s of sectors) {
+          if (isConf(s, obj)) conf++;
+          if (isPoss(s, obj)) poss++;
+        }
+        const rangeStr = `S${sectors[0] + 1}–S${sectors[sectors.length - 1] + 1}`;
+        if (conf > count) {
+          addIssue(`Survey Contradiction (${rangeStr})`, `Survey found ${count} ${OBJ[obj].plural} in ${rangeStr}, but you confirmed ${conf}.`, sectors);
+        } else if (poss < count) {
+          addIssue(`Survey Contradiction (${rangeStr})`, `Survey requires ${count} ${OBJ[obj].plural} in ${rangeStr}, but only ${poss} possible sector(s) remain.`, sectors);
+        }
+      } else if (cl.kind === 'target' && cl.data) {
+        const { sector, obj, appearsEmpty } = cl.data;
+        if (appearsEmpty) {
+          if (!isPoss(sector, E) && !isPoss(sector, X)) {
+            addIssue(`Target Contradiction (S${sector + 1})`, `S${sector + 1} appeared empty (must be Truly Empty or Planet X), but both are eliminated.`, [sector]);
+          }
+        } else if (obj >= 0 && !isPoss(sector, obj)) {
+          addIssue(`Target Contradiction (S${sector + 1})`, `Target confirmed ${OBJ[obj].name} in S${sector + 1}, but it is currently eliminated.`, [sector]);
+        }
+      } else if (cl.kind === 'peer' && cl.data) {
+        const { sector, obj, confirmed } = cl.data;
+        if (confirmed && obj >= 0 && !isPoss(sector, obj)) {
+          addIssue(`Peer Review Contradiction (S${sector + 1})`, `Peer Review confirmed ${OBJ[obj].name} in S${sector + 1}, but it is currently eliminated.`, [sector]);
+        } else if (!confirmed && obj >= 0 && isConf(sector, obj)) {
+          addIssue(`Peer Review Contradiction (S${sector + 1})`, `Peer Review rejected ${OBJ[obj].name} in S${sector + 1}, but you confirmed it there.`, [sector]);
+        }
+      } else if ((cl.kind === 'research' || cl.kind === 'conf') && cl.data && cl.data.kind) {
+        const p = cl.data;
+        checkPredicateCoach(p, N, isConf, isPoss, addIssue);
+      }
+    }
+
+    state.coachIssues = issues;
+    return { issues, warnSectors };
+  }
+
+  function checkPredicateCoach(p, N, isConf, isPoss, addIssue) {
+    const label = p.topic === 'Planet X' ? 'Conference Clue' : `Research (${p.topic})`;
+    if (p.kind === 'NONE_ADJ') {
+      for (let s = 0; s < N; s++) {
+        if (!isConf(s, p.t1)) continue;
+        for (const nb of [leftOf(N, s), rightOf(N, s)]) {
+          if (isConf(nb, p.t2)) addIssue(`${label} Contradiction`, `"${p.text}" — but S${s + 1} (${OBJ[p.t1].name}) is adjacent to S${nb + 1} (${OBJ[p.t2].name}).`, [s, nb]);
+        }
+      }
+    } else if (p.kind === 'ALL_ADJ') {
+      for (let s = 0; s < N; s++) {
+        if (isConf(s, p.t1) && !isPoss(leftOf(N, s), p.t2) && !isPoss(rightOf(N, s), p.t2)) {
+          addIssue(`${label} Contradiction`, `"${p.text}" — but neither neighbor of S${s + 1} can be a ${OBJ[p.t2].name}.`, [s, leftOf(N, s), rightOf(N, s)]);
+        }
+      }
+    } else if (p.kind === 'NONE_OPP') {
+      for (let s = 0; s < N; s++) {
+        const o = oppOf(N, s);
+        if (isConf(s, p.t1) && isConf(o, p.t2)) {
+          addIssue(`${label} Contradiction`, `"${p.text}" — but S${s + 1} (${OBJ[p.t1].name}) is opposite S${o + 1} (${OBJ[p.t2].name}).`, [s, o]);
+        }
+      }
+    } else if (p.kind === 'ALL_OPP') {
+      for (let s = 0; s < N; s++) {
+        const o = oppOf(N, s);
+        if (isConf(s, p.t1) && !isPoss(o, p.t2)) {
+          addIssue(`${label} Contradiction`, `"${p.text}" — but S${o + 1} (opposite S${s + 1}) has ${OBJ[p.t2].name} eliminated.`, [s, o]);
+        }
+      }
+    } else if (p.kind === 'WITHIN_BAND') {
+      const cs = [];
+      for (let s = 0; s < N; s++) if (isConf(s, p.t1)) cs.push(s);
+      if (cs.length >= 2 && !fitsInBand(N, cs, p.param)) {
+        addIssue(`${label} Contradiction`, `"${p.text}" — confirmed ${OBJ[p.t1].plural} (${cs.map(s => 'S' + (s + 1)).join(', ')}) span wider than ${p.param} sectors.`, cs);
+      }
+    } else if (p.kind === 'ALL_WITHIN_DIST') {
+      for (let s = 0; s < N; s++) {
+        if (!isConf(s, p.t1)) continue;
+        let ok = false;
+        for (let j = 0; j < N; j++) if (circDist(N, s, j) <= p.param && isPoss(j, p.t2)) { ok = true; break; }
+        if (!ok) addIssue(`${label} Contradiction`, `"${p.text}" — no possible ${OBJ[p.t2].name} remains within ${p.param} sectors of S${s + 1}.`, [s]);
+      }
+    } else if (p.kind === 'X_ADJ') {
+      for (let s = 0; s < N; s++) {
+        if (isConf(s, X) && !isPoss(leftOf(N, s), p.t2) && !isPoss(rightOf(N, s), p.t2)) {
+          addIssue(`${label} Contradiction`, `"${p.text}" — neither neighbor of S${s + 1} can be a ${OBJ[p.t2].name}.`, [s, leftOf(N, s), rightOf(N, s)]);
+        }
+      }
+    } else if (p.kind === 'X_NOT_ADJ') {
+      for (let s = 0; s < N; s++) {
+        if (!isConf(s, X)) continue;
+        for (const nb of [leftOf(N, s), rightOf(N, s)]) {
+          if (isConf(nb, p.t2)) addIssue(`${label} Contradiction`, `"${p.text}" — but S${s + 1} (Planet X) is adjacent to S${nb + 1} (${OBJ[p.t2].name}).`, [s, nb]);
+        }
+      }
+    } else if (p.kind === 'X_OPP') {
+      for (let s = 0; s < N; s++) {
+        const o = oppOf(N, s);
+        if (isConf(s, X) && !isPoss(o, p.t2)) {
+          addIssue(`${label} Contradiction`, `"${p.text}" — S${o + 1} (opposite S${s + 1}) cannot be a ${OBJ[p.t2].name}.`, [s, o]);
+        }
+      }
+    } else if (p.kind === 'X_NOT_OPP') {
+      for (let s = 0; s < N; s++) {
+        const o = oppOf(N, s);
+        if (isConf(s, X) && isConf(o, p.t2)) {
+          addIssue(`${label} Contradiction`, `"${p.text}" — S${s + 1} (Planet X) is opposite S${o + 1} (${OBJ[p.t2].name}).`, [s, o]);
+        }
+      }
+    } else if (p.kind === 'X_WITHIN_DIST') {
+      for (let s = 0; s < N; s++) {
+        if (!isConf(s, X)) continue;
+        let ok = false;
+        for (let j = 0; j < N; j++) if (circDist(N, s, j) <= p.param && isPoss(j, p.t2)) { ok = true; break; }
+        if (!ok) addIssue(`${label} Contradiction`, `"${p.text}" — no possible ${OBJ[p.t2].name} remains within ${p.param} sectors of S${s + 1}.`, [s]);
+      }
+    } else if (p.kind === 'X_NOT_WITHIN_DIST') {
+      for (let s = 0; s < N; s++) {
+        if (!isConf(s, X)) continue;
+        for (let j = 0; j < N; j++) {
+          if (circDist(N, s, j) <= p.param && isConf(j, p.t2)) {
+            addIssue(`${label} Contradiction`, `"${p.text}" — S${j + 1} (${OBJ[p.t2].name}) is within ${p.param} sectors of S${s + 1} (Planet X).`, [s, j]);
+          }
+        }
+      }
+    }
+  }
+
+  // === PLAY MODE: TIME TRACK, CONFERENCES, THEORIES & SOLO BOT ===
+  function currentEarthTime() {
+    if (state.mode === 'bot') return Math.min(state.playerTime, state.botTime);
+    return state.playerTime;
+  }
+
+  function advanceMilestones() {
+    if (state.mode === 'companion' || state.gameOver) return;
+    const earth = currentEarthTime();
+    const conf1T = state.N === 18 ? 8 : 6;
+    const conf2T = state.N === 18 ? 16 : 12;
+
+    if (!state.revealedConf[0] && earth >= conf1T) {
+      state.revealedConf[0] = true;
+      const cl = state.puzzle.conferences[0];
+      state.clues.push({ id: 'conf_0', kind: 'conf', text: `X1: ${cl.text}`, checked: false, data: cl });
+      showToast('🪐 Planet X Conference X1 unlocked!');
+    }
+    if (!state.revealedConf[1] && earth >= conf2T) {
+      state.revealedConf[1] = true;
+      const cl = state.puzzle.conferences[1];
+      state.clues.push({ id: 'conf_1', kind: 'conf', text: `X2: ${cl.text}`, checked: false, data: cl });
+      showToast('🪐 Planet X Conference X2 unlocked!');
+    }
+
+    if (earth >= state.nextTheoryTime && !state.pendingTheoryPhase) {
+      state.pendingTheoryPhase = true;
+      state.theoriesSubmittedThisPhase = 0;
+    }
+  }
+
+  function advancePeerReviewAndBotTheory() {
+    // 1. In Vs. Bot mode, Bot submits its theory(ies) during this Theory Phase FIRST
+    if (state.mode === 'bot' && !state.gameOver) {
+      botSubmitTheory();
+    }
+    // 2. Pass 1: ALL unresolved theories (both player's AND bot's, including those just placed!)
+    //    advance 1 step toward Peer Review simultaneously
+    for (const th of state.theories) {
+      if (!th.resolved) th.step++;
+    }
+    // 3. Pass 2: Resolve theories reaching step 3 (any confirmed sector cascades immediately to earlier-step theories on that sector!)
+    for (const th of state.theories) {
+      if (!th.resolved && th.step >= 3) {
+        resolveTheory(th, false);
+      }
+    }
+    state.nextTheoryTime += (state.N === 18 ? 4 : 3);
+    state.pendingTheoryPhase = false;
+    state.theoriesSubmittedThisPhase = 0;
+    // Let bot catch up if behind
+    runBotTurnsIfNeeded();
+    advanceMilestones();
+    renderAll();
+  }
+
+  function isSectorPeerConfirmed(sector) {
+    return state.theories.some(t => t.sector === sector && t.resolved && t.correct);
+  }
+
+  function resolveTheory(th, isCascade) {
+    if (th.resolved) return;
+    th.resolved = true;
+    const truth = state.puzzle.sky[th.sector];
+    th.correct = (truth === th.obj);
+    const prefix = isCascade ? 'Peer Cascade' : 'Peer Review';
+    if (th.correct) {
+      // First-submit bonus if no earlier wave already resolved a correct theory on this sector
+      const earlier = state.theories.some(o => o !== th && o.sector === th.sector && o.resolved && o.correct && o.submittedAt < th.submittedAt);
+      th.firstBonus = !earlier;
+      state.clues.push({
+        id: 'pr_' + Math.random().toString(36).slice(2, 7),
+        kind: 'peer',
+        text: `${prefix} Confirmed: S${th.sector + 1} is ${indef(th.obj)} (${th.owner === 'you' ? 'Your' : 'Bot'} theory).`,
+        checked: false,
+        data: { sector: th.sector, obj: th.obj, confirmed: true }
+      });
+      // Official Rule: Once a theory on a sector is Peer Confirmed, ANY other unresolved theory
+      // on that same sector is immediately revealed (confirmed or rejected) right away!
+      if (!isCascade) {
+        const others = state.theories.filter(o => o !== th && !o.resolved && o.sector === th.sector);
+        for (const o of others) {
+          resolveTheory(o, true);
+        }
+      }
+    } else {
+      // Wrong theory penalty: +1 time!
+      if (th.owner === 'you') state.playerTime += 1;
+      else state.botTime += 1;
+      state.clues.push({
+        id: 'prx_' + Math.random().toString(36).slice(2, 7),
+        kind: 'peer',
+        text: `${prefix} Rejected: S${th.sector + 1} is NOT ${indef(th.obj)} (${th.owner === 'you' ? 'You +1 time' : 'Bot +1 time'}).`,
+        checked: false,
+        data: { sector: th.sector, obj: th.obj, confirmed: false }
+      });
+    }
+  }
+
+  function botSubmitTheory() {
+    const N = state.N;
+    const sky = state.puzzle.sky;
+    const alreadyBot = new Set(state.theories.filter(t => t.owner === 'bot' && (!t.resolved || t.correct)).map(t => t.sector));
+    const candidates = [];
+    for (let s = 0; s < N; s++) {
+      if (alreadyBot.has(s) || isSectorPeerConfirmed(s)) continue;
+      if (sky[s] === C || sky[s] === A || sky[s] === D || sky[s] === G) candidates.push(s);
+    }
+    if (candidates.length === 0) return;
+    const count = (N === 18 && Math.random() < 0.5) ? 2 : 1;
+    const acc = state.botDiff === 'sharp' ? 0.84 : 0.68;
+    for (let k = 0; k < count && candidates.length > 0; k++) {
+      const idx = Math.floor(Math.random() * candidates.length);
+      const sec = candidates.splice(idx, 1)[0];
+      let guess = sky[sec];
+      if (Math.random() > acc) {
+        const opts = [A, D, G].concat(isPrimeSec(sec + 1) ? [C] : []).filter(o => o !== sky[sec]);
+        guess = opts[Math.floor(Math.random() * opts.length)];
+      }
+      state.theories.push({
+        owner: 'bot', sector: sec, obj: guess, submittedAt: state.nextTheoryTime,
+        step: 0, resolved: false, correct: false, firstBonus: false
+      });
+      state.clues.push({
+        id: 'bt_' + Math.random().toString(36).slice(2, 7),
+        kind: 'bot',
+        text: `Bot submitted a secret theory on Sector ${sec + 1}.`,
+        checked: false, data: null
+      });
+    }
+  }
+
+  function runBotTurnsIfNeeded() {
+    if (state.mode !== 'bot' || state.gameOver || state.pendingTheoryPhase) return;
+    let guard = 0;
+    while (state.botTime < state.playerTime && !state.gameOver && !state.pendingTheoryPhase && guard++ < 12) {
+      const vis = visibleSectors(state.N, state.botTime);
+      const locateThreshold = state.N === 18
+        ? (state.botDiff === 'sharp' ? 24 : 30)
+        : (state.botDiff === 'sharp' ? 16 : 21);
+
+      if (state.botTime >= locateThreshold && Math.random() < (state.botDiff === 'sharp' ? 0.48 : 0.30)) {
+        state.botTime += 5;
+        state.botLocated = true;
+        state.clues.push({
+          id: 'bloc_' + state.botTime,
+          kind: 'bot',
+          text: `🚨 Bot located Planet X! (Time ${state.botTime}) — Endgame triggered!`,
+          checked: false, data: null
+        });
+        finishGame('bot');
+        return;
+      }
+
+      const roll = Math.random();
+      if (!state.botLastWasResearch && roll < 0.24) {
+        // Bot Research (+1 time) — cannot execute two Research actions consecutively!
+        const topicIdx = Math.floor(Math.random() * 6);
+        state.botTime += 1;
+        state.botLastWasResearch = true;
+        state.clues.push({
+          id: 'br_' + state.botTime + '_' + guard,
+          kind: 'bot',
+          text: `Bot researched Topic ${'ABCDEF'[topicIdx]} (${state.puzzle.research[topicIdx].topic}) · +1 time.`,
+          checked: false, data: null
+        });
+      } else if (roll < 0.42) {
+        // Bot Target (+4 time)
+        const sec = vis[Math.floor(Math.random() * vis.length)];
+        state.botTime += 4;
+        state.botLastWasResearch = false;
+        state.clues.push({
+          id: 'btg_' + state.botTime + '_' + guard,
+          kind: 'bot',
+          text: `Bot targeted Sector ${sec + 1} · +4 time.`,
+          checked: false, data: null
+        });
+      } else {
+        // Bot Survey (+2..4 time)
+        const obj = [C, A, D, G][Math.floor(Math.random() * 4)];
+        const len = Math.min(vis.length, 2 + Math.floor(Math.random() * (vis.length - 1)));
+        const startOffset = Math.floor(Math.random() * (vis.length - len + 1));
+        const s0 = vis[startOffset], s1 = vis[startOffset + len - 1];
+        const cost = surveyCost(state.N, len);
+        state.botTime += cost;
+        state.botLastWasResearch = false;
+        state.clues.push({
+          id: 'bs_' + state.botTime + '_' + guard,
+          kind: 'bot',
+          text: `Bot surveyed ${OBJ[obj].plural} in S${s0 + 1}–S${s1 + 1} · +${cost} time.`,
+          checked: false, data: null
+        });
+      }
+      advanceMilestones();
+    }
+  }
+
+  function finishGame(finder) {
+    state.gameOver = true;
+    state.pendingTheoryPhase = false;
+    // Resolve all remaining theories in Peer Review!
+    for (const th of state.theories) {
+      if (!th.resolved) resolveTheory(th);
+    }
+    const calcScore = (owner) => {
+      let theoryPts = 0, firstPts = 0, correctCount = 0;
+      for (const th of state.theories) {
+        if (th.owner === owner && th.resolved && th.correct) {
+          theoryPts += theoryPointsFor(state.N, th.obj);
+          if (th.firstBonus) firstPts += 1;
+          correctCount++;
+        }
+      }
+      const locatePts = (owner === 'you' && state.playerLocated) || (owner === 'bot' && state.botLocated) ? 10 : 0;
+      return { theoryPts, firstPts, locatePts, correctCount, total: theoryPts + firstPts + locatePts };
+    };
+    const you = calcScore('you');
+    const bot = calcScore('bot');
+    state.finalScores = { you, bot };
+
+    if (state.mode === 'bot') {
+      state.winner = you.total > bot.total ? 'you' : (you.total < bot.total ? 'bot' : 'tie');
+    } else {
+      state.winner = 'solo-win';
+    }
+
+    if (state.puzzle && state.puzzle.id && (state.winner === 'you' || state.winner === 'solo-win')) {
+      const prev = saveData.records[state.puzzle.id];
+      if (!prev || you.total > prev.bestScore || (you.total === prev.bestScore && state.playerTime < prev.bestTime)) {
+        saveData.records[state.puzzle.id] = { bestScore: you.total, bestTime: state.playerTime };
+        persistSave();
+      }
+    }
+    renderAll();
+  }
+
+  // === PLAYER ACTIONS ===
+  function doSurvey() {
+    if (state.gameOver || state.pendingTheoryPhase) return;
+    const N = state.N;
+    const vis = visibleSectors(N, state.playerTime);
+    const obj = Number($('selSurveyObj').value);
+    const s0 = Number($('selSurveyStart').value);
+    const s1 = Number($('selSurveyEnd').value);
+
+    // Ensure s0 and s1 are in visible order
+    const i0 = vis.indexOf(s0), i1 = vis.indexOf(s1);
+    if (i0 === -1 || i1 === -1 || i1 < i0) {
+      showToast('End sector must be at or clockwise after Start within the Visible Sky.');
+      return;
+    }
+    const secs = vis.slice(i0, i1 + 1);
+    const cost = surveyCost(N, secs.length);
+    let count = 0;
+    for (const s of secs) if (state.puzzle.sky[s] === obj) count++;
+
+    state.playerTime += cost;
+    state.lastWasResearch = false;
+    state.clues.push({
+      id: 'sv_' + state.clues.length,
+      kind: 'survey',
+      text: `Survey S${s0 + 1}–S${s1 + 1}: ${count} ${count === 1 ? OBJ[obj].name : OBJ[obj].plural} (+${cost} time).`,
+      checked: false,
+      data: { sectors: secs, obj, count }
+    });
+    showToast(`Survey S${s0 + 1}–S${s1 + 1}: ${count} ${OBJ[obj].plural}`);
+    runBotTurnsIfNeeded();
+    advanceMilestones();
+    renderAll();
+  }
+
+  function doTarget() {
+    if (state.gameOver || state.pendingTheoryPhase) return;
+    if (state.targetsLeft <= 0) { showToast('You have already used both Target actions!'); return; }
+    const s = Number($('selTargetSec').value);
+    const truth = state.puzzle.sky[s];
+    const appearsEmpty = (truth === E || truth === X);
+    state.targetsLeft--;
+    state.playerTime += 4;
+    state.lastWasResearch = false;
+    state.clues.push({
+      id: 'tg_' + state.clues.length,
+      kind: 'target',
+      text: appearsEmpty
+        ? `Target S${s + 1}: Appears EMPTY (Truly Empty or Planet X) · +4 time.`
+        : `Target S${s + 1}: ${OBJ[truth].name} confirmed! · +4 time.`,
+      checked: false,
+      data: { sector: s, obj: appearsEmpty ? -1 : truth, appearsEmpty }
+    });
+    showToast(appearsEmpty ? `Sector ${s + 1} appears EMPTY!` : `Sector ${s + 1} contains a ${OBJ[truth].name}!`);
+    runBotTurnsIfNeeded();
+    advanceMilestones();
+    renderAll();
+  }
+
+  function doResearch(idx) {
+    if (state.gameOver || state.pendingTheoryPhase) return;
+    if (state.revealedResearch[idx]) { showToast('Already researched that topic.'); return; }
+    if (state.lastWasResearch) { showToast('Official rule: You cannot take two Research actions in a row!'); return; }
+    state.revealedResearch[idx] = true;
+    state.playerTime += 1;
+    state.lastWasResearch = true;
+    const cl = state.puzzle.research[idx];
+    state.clues.push({
+      id: 'res_' + idx,
+      kind: 'research',
+      text: `${'ABCDEF'[idx]} (${cl.topic}): ${cl.text}`,
+      checked: false,
+      data: cl
+    });
+    showToast(`Research ${'ABCDEF'[idx]} unlocked!`);
+    runBotTurnsIfNeeded();
+    advanceMilestones();
+    renderAll();
+  }
+
+  function doLocateX() {
+    if (state.gameOver || state.pendingTheoryPhase) return;
+    const xSec = Number($('selLocX').value);
+    const leftObj = Number($('selLocLeft').value);
+    const rightObj = Number($('selLocRight').value);
+    const N = state.N;
+    const sky = state.puzzle.sky;
+    const lSec = leftOf(N, xSec), rSec = rightOf(N, xSec);
+
+    state.playerTime += 5;
+    state.lastWasResearch = false;
+
+    const correct = (sky[xSec] === X && sky[lSec] === leftObj && sky[rSec] === rightObj);
+    if (correct) {
+      state.playerLocated = true;
+      state.clues.push({
+        id: 'loc_win',
+        kind: 'conf',
+        text: `✦ SUCCESS! Located Planet X in S${xSec + 1} (between ${OBJ[leftObj].name} in S${lSec + 1} and ${OBJ[rightObj].name} in S${rSec + 1})! +10 pts.`,
+        checked: false, data: null
+      });
+      finishGame('you');
+    } else {
+      state.clues.push({
+        id: 'loc_fail_' + state.playerTime,
+        kind: 'locate',
+        text: `Locate attempt failed: X=S${xSec + 1}, S${lSec + 1}=${OBJ[leftObj].code}, S${rSec + 1}=${OBJ[rightObj].code} (+5 time).`,
+        checked: false, data: null
+      });
+      showToast('Incorrect Planet X location or neighbor — +5 time spent. Keep deducing!');
+      runBotTurnsIfNeeded();
+      advanceMilestones();
+      renderAll();
+    }
+  }
+
+  function submitPlayerTheory() {
+    const sec = Number($('selTheorySec').value);
+    const obj = Number($('selTheoryObj').value);
+    if (isSectorPeerConfirmed(sec)) {
+      showToast(`Sector ${sec + 1} has already been Peer Confirmed — no new theories allowed there.`);
+      return;
+    }
+    if (obj === C && !isPrimeSec(sec + 1)) {
+      showToast('Comets can only exist in prime-numbered sectors!');
+      return;
+    }
+    const already = state.theories.some(t => t.owner === 'you' && t.sector === sec && (!t.resolved || t.correct));
+    if (already) { showToast(`You already have a theory on Sector ${sec + 1}.`); return; }
+    const activeOfObj = state.theories.filter(t => t.owner === 'you' && t.obj === obj && (!t.resolved || t.correct)).length;
+    const maxOfObj = quotasFor(state.N)[obj];
+    if (activeOfObj >= maxOfObj) {
+      showToast(`All ${maxOfObj} of your ${OBJ[obj].name} theory token${maxOfObj > 1 ? 's are' : ' is'} already placed!`);
+      return;
+    }
+    state.theories.push({
+      owner: 'you', sector: sec, obj, submittedAt: state.nextTheoryTime,
+      step: 0, resolved: false, correct: false, firstBonus: false
+    });
+    state.theoriesSubmittedThisPhase++;
+    const maxPerPhase = state.N === 18 ? 2 : 1;
+    if (state.theoriesSubmittedThisPhase >= maxPerPhase) {
+      advancePeerReviewAndBotTheory();
+    } else {
+      renderAll();
+    }
+  }
+
+  // === RENDERING ===
+  function renderAll() {
+    const { issues, warnSectors } = saveData.coachOn ? evaluateCoach() : { issues: [], warnSectors: new Set() };
+    state.warnSectors = warnSectors;
+    renderHeader();
+    renderCoachCard(issues);
+    renderWhatIfBar();
+    renderTheoryBanner();
+    renderEndgameBanner();
+    renderWheel(warnSectors);
+    renderDedTable(warnSectors);
+    renderRightControls();
+    renderClueNotebook();
+    updateBookBadge();
+  }
+
+  function renderHeader() {
+    const isComp = state.mode === 'companion';
+    $('headerSkyInfo').textContent = isComp
+      ? `Companion Sheet · ${state.N} Sectors`
+      : `${state.puzzle.volName} #${state.puzzle.num} · ${state.N} Sectors`;
+    $('headerVerifyPill').style.display = isComp ? 'none' : 'inline-flex';
+    $('headerVerifyPill').textContent = state.puzzle && state.puzzle.verifiedMs
+      ? `✓ Verified Unambiguous (${state.puzzle.verifiedMs}ms)`
+      : '✓ Verified Unambiguous';
+
+    $('skyHeading').textContent = isComp ? `Digital Deduction Sheet` : `${state.puzzle.volName} #${state.puzzle.num}`;
+    $('skyModeBadge').textContent = state.N === 18 ? '18 Sectors · Expert' : '12 Sectors · Standard';
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    $('btnCoach').textContent = saveData.coachOn ? '🎓 Coach: ON' : '🎓 Coach: OFF';
+    $('btnCoach').classList.toggle('coach-on', saveData.coachOn);
+    $('btnAutoCross').textContent = saveData.autoCross ? 'Auto-✕: ON' : 'Auto-✕: OFF';
+    $('btnUndo').disabled = state.undoStack.length === 0;
+    $('btnRedo').disabled = state.redoStack.length === 0;
+
+    $('playPanel').style.display = isComp ? 'none' : 'block';
+    $('researchPanel').style.display = isComp ? 'none' : 'block';
+    $('companionPanel').style.display = isComp ? 'block' : 'none';
+    $('teleBotBox').style.display = state.mode === 'bot' ? 'block' : 'none';
+    $('botDiffSelect').style.display = state.mode === 'bot' ? 'inline-block' : 'none';
+    $('btnApplyStart').style.display = isComp ? 'none' : 'inline-flex';
+    $('btnRestartSky').style.display = isComp ? 'none' : 'inline-flex';
+    $('dwarfBandRef').classList.toggle('show', state.N === 18);
+  }
+
+  function renderCoachCard(issues) {
+    const card = $('coachCard');
+    if (!saveData.coachOn) { card.className = 'coach-card'; return; }
+    card.className = 'coach-card show' + (issues.length > 0 ? ' has-issues' : '');
+    $('coachTitle').textContent = issues.length > 0 ? '🎓 Rule Coach — Guidance' : '🎓 Rule Coach — All Clear';
+    $('coachCount').textContent = issues.length > 0 ? `${issues.length} issue${issues.length > 1 ? 's' : ''}` : '✓ 0 issues';
+    const list = $('coachList');
+    if (issues.length === 0) {
+      list.innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Your marks currently follow all universal rules and logged clues.</div>`;
+    } else {
+      list.innerHTML = issues.map(it => `<div class="coach-item"><strong>${it.title}:</strong> ${it.detail}</div>`).join('');
+    }
+  }
+
+  function renderWhatIfBar() {
+    $('sheetPanel').classList.toggle('whatif-active', state.whatIfActive);
+    $('whatifBar').classList.toggle('show', state.whatIfActive);
+    $('whatifPill').style.display = state.whatIfActive ? 'inline-flex' : 'none';
+    $('btnWhatIf').classList.toggle('whatif-on', state.whatIfActive);
+  }
+
+  function renderTheoryBanner() {
+    const b = $('theoryBanner');
+    if (!state.pendingTheoryPhase || state.mode === 'companion' || state.gameOver) {
+      b.className = 'alert-banner theory';
+      return;
+    }
+    const maxP = state.N === 18 ? 2 : 1;
+    const submitted = state.theoriesSubmittedThisPhase;
+    const quotas = quotasFor(state.N);
+
+    // Build visual Available Theory Tokens tray (placed/confirmed tokens crossed out with sector tag)
+    let trayHtml = `<div class="token-tray"><span class="token-tray-lbl">Your Tokens:</span>`;
+    for (const objId of [A, C, D, G]) {
+      const total = quotas[objId];
+      const placed = state.theories.filter(t => t.owner === 'you' && t.obj === objId && (!t.resolved || t.correct));
+      for (let i = 0; i < total; i++) {
+        if (i < placed.length) {
+          const th = placed[i];
+          const mark = th.resolved ? '✓' : '';
+          trayHtml += `<span class="tk-chip used" style="border-color:${OBJ[objId].hex};color:${OBJ[objId].color};" title="Placed on Sector ${th.sector + 1}${th.resolved ? ' (Peer Confirmed)' : ' (In Review)'}">${OBJ[objId].code}<span class="tk-sec">S${th.sector + 1}${mark}</span></span>`;
+        } else {
+          trayHtml += `<span class="tk-chip" data-pick-obj="${objId}" style="background:${OBJ[objId].hex}22;border-color:${OBJ[objId].hex};color:${OBJ[objId].color};" title="Available ${OBJ[objId].name} theory token — click to select">${OBJ[objId].code}</span>`;
+        }
+      }
+    }
+    trayHtml += `</div>`;
+
+    // Only list sectors that are NOT already Peer Confirmed and do NOT already have your active theory
+    const eligibleSectors = [];
+    for (let s = 0; s < state.N; s++) {
+      const myActive = state.theories.some(t => t.owner === 'you' && t.sector === s && (!t.resolved || t.correct));
+      if (!isSectorPeerConfirmed(s) && !myActive) eligibleSectors.push(s);
+    }
+    const secOpts = eligibleSectors.map(s => `<option value="${s}">Sector ${s + 1}${isPrimeSec(s + 1) ? ' ★' : ''}</option>`).join('');
+
+    const subtitle = submitted === 0
+      ? `Submit up to ${maxP} theory token${maxP > 1 ? 's' : ''} for Peer Review`
+      : `1 theory submitted — optionally submit a 2nd, or pass to advance Peer Review`;
+    const passLabel = submitted === 0
+      ? 'Skip Phase (Submit 0)'
+      : 'Pass 2nd Theory & Advance →';
+
+    b.className = 'alert-banner theory show';
+    b.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <strong>📜 Theory Phase (Earth at t=${state.nextTheoryTime})</strong>
+        <span style="font-size:12px;color:var(--text-muted);">${subtitle}</span>
+      </div>
+      ${trayHtml}
+      <div class="form-row">
+        ${eligibleSectors.length > 0 ? `
+          <select id="selTheorySec">${secOpts}</select>
+          <select id="selTheoryObj">
+            <option value="${A}">Asteroid (2 pts)</option>
+            <option value="${C}">Comet (3 pts · prime only)</option>
+            <option value="${D}">Dwarf Planet (${theoryPointsFor(state.N, D)} pts)</option>
+            <option value="${G}">Gas Cloud (4 pts)</option>
+          </select>
+          <button id="btnSubmitTheory" class="primary sm">${submitted > 0 ? 'Submit 2nd Theory' : 'Submit Theory'}</button>
+        ` : `<span style="font-size:12px;color:var(--text-muted);">No open sectors remaining for new theories.</span>`}
+        <button id="btnSkipTheory" class="sm ${submitted > 0 ? 'ok-btn' : ''}">${passLabel}</button>
+      </div>
+    `;
+    const btnSub = $('btnSubmitTheory');
+    if (btnSub) btnSub.addEventListener('click', submitPlayerTheory);
+    $('btnSkipTheory').addEventListener('click', advancePeerReviewAndBotTheory);
+    b.querySelectorAll('[data-pick-obj]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const sel = $('selTheoryObj');
+        if (sel) sel.value = chip.dataset.pickObj;
+      });
+    });
+  }
+
+  function renderEndgameBanner() {
+    const b = $('endgameBanner');
+    if (!state.gameOver || state.mode === 'companion') {
+      b.className = 'alert-banner';
+      return;
+    }
+    const { you, bot } = state.finalScores;
+    const isWin = state.winner === 'you' || state.winner === 'solo-win';
+    b.className = 'alert-banner show ' + (isWin ? 'win' : 'lose');
+    const title = state.mode === 'bot'
+      ? (state.winner === 'you' ? `★ Victory! You ${you.total} — Bot ${bot.total}` : state.winner === 'bot' ? `Bot Wins (${bot.total} — ${you.total})` : `Tie Game (${you.total} — ${bot.total})`)
+      : `★ Planet X Located! Final Score: ${you.total} pts (Time: ${state.playerTime})`;
+    const sub = `Your Score: Locate +${you.locatePts}, Theories +${you.theoryPts}, First Bonus +${you.firstPts}.`
+      + (state.mode === 'bot' ? ` | Bot: Locate +${bot.locatePts}, Theories +${bot.theoryPts}, First +${bot.firstPts}.` : '')
+      + ` True sky is now revealed on the Wheel & Grid!`;
+    b.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-weight:800;font-size:14.5px;">${title}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${sub}</div>
+        </div>
+        <div class="btn-group">
+          <button id="btnEndReplay" class="sm">↺ Replay</button>
+          <button id="btnEndNext" class="sm primary">Next Sky →</button>
+        </div>
+      </div>
+    `;
+    $('btnEndReplay').addEventListener('click', () => startPuzzle(state.puzzle));
+    $('btnEndNext').addEventListener('click', () => {
+      const next = state.puzzle.id ? PUZZLE_BOOK.find(p => p.id === state.puzzle.id + 1) : generateEndlessSkyJS(state.N);
+      if (next) startPuzzle(next);
+    });
+  }
+
+  // === SVG CIRCULAR SKY WHEEL ===
+  function polar(r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return { x: r * Math.cos(rad), y: r * Math.sin(rad) };
+  }
+  function wedgePath(rIn, rOut, a0, a1) {
+    const p1 = polar(rOut, a0), p2 = polar(rOut, a1);
+    const p3 = polar(rIn, a1), p4 = polar(rIn, a0);
+    const large = (a1 - a0) > 180 ? 1 : 0;
+    return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOut} ${rOut} 0 ${large} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rIn} ${rIn} 0 ${large} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
+  }
+  function arcPath(r, a0, a1) {
+    const p1 = polar(r, a0), p2 = polar(r, a1);
+    const large = ((a1 - a0 + 360) % 360) > 180 ? 1 : 0;
+    return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+
+  function renderWheel(warnSectors) {
+    const svg = $('skyWheelSvg');
+    const N = state.N;
+    const step = 360 / N;
+    const rIn = 46, rOut = 152, rOuterRing = 172;
+    const visSet = state.mode !== 'companion' ? new Set(visibleSectors(N, state.playerTime)) : new Set();
+    const hoverSet = new Set(state.hoverArc || []);
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+    let html = '';
+    // Outer track ring
+    html += `<circle cx="0" cy="0" r="${rOuterRing}" fill="none" stroke="${isLight ? '#d1c7b4' : '#23304a'}" stroke-width="14"/>`;
+
+    // Visible Sky Arc highlight on outer ring
+    if (state.mode !== 'companion') {
+      const startSec = ((state.playerTime % N) + N) % N;
+      const a0 = startSec * step;
+      const a1 = a0 + 180;
+      html += `<path d="${arcPath(rOuterRing, a0, a1)}" fill="none" stroke="#eab308" stroke-width="12" stroke-opacity="0.32" stroke-linecap="butt"/>`;
+    }
+
+    // Survey hover arc highlight
+    if (hoverSet.size > 0 && state.hoverArc) {
+      const first = state.hoverArc[0];
+      const len = state.hoverArc.length;
+      const a0 = first * step + 1, a1 = (first + len) * step - 1;
+      html += `<path d="${arcPath(rOut + 8, a0, a1)}" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>`;
+    }
+
+    // Sector wedges
+    for (let s = 0; s < N; s++) {
+      const a0 = s * step, a1 = (s + 1) * step, mid = a0 + step / 2;
+      const isVis = visSet.has(s);
+      const isSel = state.selectedSector === s;
+      const isWarn = warnSectors.has(s);
+      const isHov = hoverSet.has(s);
+
+      let fill = isLight ? (isVis ? '#fffdf7' : '#ece6d9') : (isVis ? '#19243b' : '#101726');
+      if (isHov) fill = isLight ? '#e0f2fe' : '#1b344d';
+      if (isSel) fill = isLight ? '#fef3c7' : '#263450';
+      if (isWarn) fill = isLight ? '#ffe4e6' : '#3a1625';
+      const stroke = isWarn ? '#f43f5e' : (isSel ? '#eab308' : (isLight ? '#cfc5b0' : '#293754'));
+
+      html += `<path class="sector-wedge" data-sec="${s}" d="${wedgePath(rIn, rOut, a0, a1)}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel || isWarn ? 2 : 1.1}"/>`;
+
+      // Sector number near outer edge
+      const numPt = polar(rOut - 16, mid);
+      const numColor = isVis ? (isLight ? '#92400e' : '#facc15') : (isLight ? '#5c667a' : '#8fa0bd');
+      html += `<text x="${numPt.x.toFixed(1)}" y="${numPt.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="${N === 18 ? 10 : 12}" font-weight="800" fill="${numColor}" pointer-events="none">${s + 1}${isPrimeSec(s + 1) ? '★' : ''}</text>`;
+
+      // Confirmed object OR True reveal OR remaining candidate dots
+      const midPt = polar(rIn + (rOut - rIn) * 0.48, mid);
+      if (state.gameOver && state.puzzle) {
+        const truth = state.puzzle.sky[s];
+        html += `<circle cx="${midPt.x.toFixed(1)}" cy="${midPt.y.toFixed(1)}" r="${N === 18 ? 11 : 14}" fill="${OBJ[truth].hex}" pointer-events="none"/>`;
+        html += `<text x="${midPt.x.toFixed(1)}" y="${midPt.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="${N === 18 ? 10 : 12}" font-weight="900" fill="#090d16" pointer-events="none">${OBJ[truth].code}</text>`;
+      } else {
+        const conf = [];
+        const poss = [];
+        for (let t = 0; t < 6; t++) {
+          if (state.marks[s][t] === 'ok') conf.push(t);
+          else if (state.marks[s][t] !== 'x' && state.marks[s][t] !== 'lock') poss.push(t);
+        }
+        if (conf.length === 1) {
+          const t = conf[0];
+          html += `<circle cx="${midPt.x.toFixed(1)}" cy="${midPt.y.toFixed(1)}" r="${N === 18 ? 10.5 : 13.5}" fill="${OBJ[t].hex}" fill-opacity="0.22" stroke="${OBJ[t].hex}" stroke-width="1.8" pointer-events="none"/>`;
+          html += `<text x="${midPt.x.toFixed(1)}" y="${midPt.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="${N === 18 ? 10 : 12}" font-weight="900" fill="${OBJ[t].hex}" pointer-events="none">${OBJ[t].code}</text>`;
+        } else if (poss.length > 0 && poss.length <= 6) {
+          // Draw tiny candidate dots
+          const spread = N === 18 ? 5.2 : 6.8;
+          const cols = Math.min(3, poss.length);
+          poss.forEach((t, idx) => {
+            const rx = ((idx % 3) - (cols - 1) / 2) * spread;
+            const ry = (Math.floor(idx / 3) - (poss.length > 3 ? 0.5 : 0)) * spread;
+            html += `<circle cx="${(midPt.x + rx).toFixed(1)}" cy="${(midPt.y + ry).toFixed(1)}" r="${N === 18 ? 2.1 : 2.6}" fill="${OBJ[t].hex}" opacity="0.88" pointer-events="none"/>`;
+          });
+        }
+      }
+      // Theory status tokens on the inner Peer Review track of the wedge
+      const secTheories = state.theories.filter(th => th.sector === s && (!th.resolved || th.correct));
+      if (secTheories.length > 0) {
+        secTheories.forEach((th, idx) => {
+          const rTrack = th.resolved ? (rIn + 10) : (th.step >= 2 ? (rIn + 20) : (rIn + 30));
+          const angOff = secTheories.length === 1 ? 0 : ((idx - (secTheories.length - 1) / 2) * (N === 18 ? 6.5 : 9));
+          const pt = polar(rTrack, mid + angOff);
+          const ownerHex = th.owner === 'you' ? '#eab308' : '#a78bfa';
+          if (th.resolved && th.correct) {
+            html += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.6" fill="#34d399" stroke="${ownerHex}" stroke-width="1.6" pointer-events="none"/>`;
+          } else {
+            html += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.4" fill="${ownerHex}" stroke="#0b0f19" stroke-width="1.1" pointer-events="none"/>`;
+            html += `<text x="${pt.x.toFixed(1)}" y="${pt.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="6.5" font-weight="900" fill="#0b0f19" pointer-events="none">${th.step}</text>`;
+          }
+        });
+      }
+    }
+    if (state.mode !== 'companion') {
+      const pAng = ((state.playerTime % N) * step) + step * 0.25;
+      const pPt = polar(rOuterRing, pAng);
+      html += `<circle cx="${pPt.x.toFixed(1)}" cy="${pPt.y.toFixed(1)}" r="7.5" fill="#eab308" stroke="#0b0f19" stroke-width="1.6"/>`;
+      html += `<text x="${pPt.x.toFixed(1)}" y="${pPt.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="900" fill="#0b0f19" pointer-events="none">Y</text>`;
+
+      if (state.mode === 'bot') {
+        const bAng = ((state.botTime % N) * step) + step * 0.72;
+        const bPt = polar(rOuterRing, bAng);
+        html += `<circle cx="${bPt.x.toFixed(1)}" cy="${bPt.y.toFixed(1)}" r="7.5" fill="#a78bfa" stroke="#0b0f19" stroke-width="1.6"/>`;
+        html += `<text x="${bPt.x.toFixed(1)}" y="${bPt.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="900" fill="#0b0f19" pointer-events="none">B</text>`;
+      }
+    }
+
+    // Center Sun / Hub
+    html += `<circle cx="0" cy="0" r="${rIn}" fill="${isLight ? '#faf7f0' : '#0b101b'}" stroke="${isLight ? '#c2b69f' : '#314264'}" stroke-width="1.8"/>`;
+    html += `<text x="0" y="-7" text-anchor="middle" font-size="11" font-weight="800" fill="${isLight ? '#92400e' : '#eab308'}">PLANET X</text>`;
+    html += `<text x="0" y="9" text-anchor="middle" font-family="monospace" font-size="10" fill="${isLight ? '#556075' : '#96a5c0'}">${N} SECTORS</text>`;
+
+    svg.innerHTML = html;
+    svg.querySelectorAll('.sector-wedge').forEach(w => {
+      w.addEventListener('click', () => {
+        const s = Number(w.dataset.sec);
+        state.selectedSector = (state.selectedSector === s) ? null : s;
+        renderWheel(warnSectors);
+        renderDedTable(warnSectors);
+      });
+    });
+  }
+
+  // === DEDUCTION GRID TABLE ===
+  function renderDedTable(warnSectors) {
+    const N = state.N;
+    const quotas = quotasFor(N);
+    const head = $('dedHeadRow');
+    let hHtml = `<th style="text-align:left;padding-left:8px;">Sec</th>`;
+    for (let t = 0; t < 6; t++) {
+      let conf = 0;
+      for (let s = 0; s < N; s++) if (state.marks[s][t] === 'ok') conf++;
+      const qClass = conf === quotas[t] ? 'exact' : (conf > quotas[t] ? 'over' : '');
+      hHtml += `<th style="color:${OBJ[t].color}" title="${OBJ[t].name} (${quotas[t]} total)">${OBJ[t].code}<span class="quota ${qClass}">${conf}/${quotas[t]}</span></th>`;
+    }
+    if (state.mode !== 'companion') {
+      hHtml += `<th style="text-align:left;padding-left:6px;color:var(--text-muted);" title="Submitted Theories & Peer Review progress (Gold=You, Violet=Bot)">Theories<span class="quota">Review</span></th>`;
+    }
+    head.innerHTML = hHtml;
+
+    const visSet = state.mode !== 'companion' ? new Set(visibleSectors(N, state.playerTime)) : new Set();
+    const tbody = $('dedBody');
+    tbody.innerHTML = '';
+
+    for (let s = 0; s < N; s++) {
+      const tr = document.createElement('tr');
+      if (visSet.has(s)) tr.classList.add('sec-visible');
+      if (state.selectedSector === s) tr.classList.add('sec-selected');
+      if (warnSectors.has(s)) tr.classList.add('sec-warn');
+
+      const tdLbl = document.createElement('td');
+      tdLbl.className = 'sec-lbl';
+      let truthTag = '';
+      if (state.gameOver && state.puzzle) {
+        const trObj = OBJ[state.puzzle.sky[s]];
+        truthTag = `<span class="truth-tag" style="background:${trObj.hex}">${trObj.code}</span>`;
+      }
+      tdLbl.innerHTML = `${visSet.has(s) ? '<span class="vis-dot">●</span>' : ''}S${s + 1}${isPrimeSec(s + 1) ? '<span class="prime-star">★</span>' : ''}${truthTag}`;
+      tdLbl.addEventListener('click', () => {
+        state.selectedSector = (state.selectedSector === s) ? null : s;
+        renderAll();
+      });
+      tr.appendChild(tdLbl);
+
+      for (let t = 0; t < 6; t++) {
+        const td = document.createElement('td');
+        const val = state.marks[s][t];
+        const btn = document.createElement('button');
+        btn.className = 'mark-cell';
+        if (val === 'lock') {
+          btn.classList.add('locked');
+          btn.textContent = '—';
+          btn.title = 'Comets only appear in prime sectors';
+        } else if (val === 'x') {
+          btn.classList.add('elim');
+          btn.textContent = '✕';
+        } else if (val === 'ok') {
+          btn.classList.add('conf');
+          btn.style.color = OBJ[t].color;
+          btn.style.borderColor = OBJ[t].hex;
+          btn.style.background = `${OBJ[t].hex}26`;
+          btn.textContent = OBJ[t].code;
+        } else if (val === '?') {
+          btn.classList.add('maybe');
+          btn.textContent = '?';
+        } else {
+          btn.textContent = '·';
+        }
+        if (state.whatIfActive && state.whatIfBase && state.whatIfBase[s][t] !== val) {
+          btn.classList.add('whatif-mark');
+        }
+
+        if (val !== 'lock') {
+          btn.addEventListener('click', () => cycleMark(s, t, 'left'));
+          btn.addEventListener('contextmenu', (e) => { e.preventDefault(); cycleMark(s, t, 'right'); });
+        }
+        td.appendChild(btn);
+        tr.appendChild(td);
+      }
+
+      if (state.mode !== 'companion') {
+        const tdTh = document.createElement('td');
+        tdTh.className = 'th-cell';
+        const secThs = state.theories.filter(th => th.sector === s);
+        if (secThs.length === 0) {
+          tdTh.innerHTML = `<span style="color:var(--text-dim);font-size:10.5px;">—</span>`;
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'th-wrap';
+          for (const th of secThs) {
+            const pill = document.createElement('span');
+            const ownerColor = th.owner === 'you' ? 'var(--accent)' : 'var(--d-color)';
+            const ownerName = th.owner === 'you' ? 'Your theory' : 'Bot theory';
+            if (th.resolved) {
+              pill.className = 'th-pill ' + (th.correct ? 'res-ok' : 'res-bad');
+              const star = th.correct && th.firstBonus ? '★' : '';
+              pill.innerHTML = `<span class="th-owner-dot" style="background:${ownerColor}"></span>${th.correct ? '✓' : '✕'}${OBJ[th.obj].code}${star}`;
+              pill.title = `${ownerName}: ${OBJ[th.obj].name} — ${th.correct ? 'Peer Review Confirmed' + (th.firstBonus ? ' (+1 First Bonus)' : '') : 'Peer Review Rejected'}`;
+            } else {
+              pill.className = 'th-pill ' + (th.owner === 'you' ? 'owner-you' : 'owner-bot');
+              const codeStr = th.owner === 'you' ? OBJ[th.obj].code : '?';
+              pill.textContent = `${codeStr} ${th.step}/3`;
+              pill.title = `${ownerName}${th.owner === 'you' ? ' (' + OBJ[th.obj].name + ')' : ' (hidden)'} — Review ${th.step}/3 (${3 - th.step} phase${3 - th.step === 1 ? '' : 's'} until Peer Review)`;
+            }
+            wrap.appendChild(pill);
+          }
+          tdTh.appendChild(wrap);
+        }
+        tr.appendChild(tdTh);
+      }
+
+      tbody.appendChild(tr);
+    }
+  }
+
+  function cycleMark(s, t, click) {
+    const cur = state.marks[s][t];
+    if (cur === 'lock') return;
+    pushUndo();
+    if (click === 'right') {
+      state.marks[s][t] = (cur === '?') ? '' : '?';
+    } else {
+      if (cur === '' || cur === '?') state.marks[s][t] = 'x';
+      else if (cur === 'x') {
+        state.marks[s][t] = 'ok';
+        if (saveData.autoCross) {
+          for (let o = 0; o < 6; o++) {
+            if (o !== t && state.marks[s][o] !== 'lock' && state.marks[s][o] !== 'ok') {
+              state.marks[s][o] = 'x';
+            }
+          }
+        }
+      } else {
+        state.marks[s][t] = '';
+      }
+    }
+    renderAll();
+  }
+
+  // === RIGHT CONTROLS: PLAY ACTIONS & COMPANION ===
+  function renderRightControls() {
+    if (state.mode === 'companion') {
+      renderCompanionPanel();
+      return;
+    }
+    const N = state.N;
+    const vis = visibleSectors(N, state.playerTime);
+    $('teleTime').textContent = state.playerTime;
+    $('teleBotTime').textContent = state.botTime;
+    $('teleVis').textContent = `S${vis[0] + 1}–S${vis[vis.length - 1] + 1}`;
+    $('teleTargets').textContent = state.targetsLeft;
+
+    document.querySelectorAll('#actionTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.act === state.activeActionTab));
+    const box = $('actionBody');
+    const disabled = state.gameOver || state.pendingTheoryPhase;
+
+    if (state.activeActionTab === 'survey') {
+      if (!vis.includes(state.surveyStart)) state.surveyStart = vis[0];
+      if (!vis.includes(state.surveyEnd) || vis.indexOf(state.surveyEnd) < vis.indexOf(state.surveyStart)) {
+        state.surveyEnd = vis[Math.min(vis.length - 1, vis.indexOf(state.surveyStart) + 3)];
+      }
+      const len = vis.indexOf(state.surveyEnd) - vis.indexOf(state.surveyStart) + 1;
+      const cost = surveyCost(N, len);
+      const visOpts = (sel) => vis.map(s => `<option value="${s}" ${s === sel ? 'selected' : ''}>S${s + 1}</option>`).join('');
+      box.innerHTML = `
+        <div class="form-row">
+          <label>Object:</label>
+          <select id="selSurveyObj">
+            <option value="${A}" ${state.surveyObj === A ? 'selected' : ''}>Asteroids</option>
+            <option value="${C}" ${state.surveyObj === C ? 'selected' : ''}>Comets</option>
+            <option value="${D}" ${state.surveyObj === D ? 'selected' : ''}>Dwarf Planets</option>
+            <option value="${G}" ${state.surveyObj === G ? 'selected' : ''}>Gas Clouds</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>From:</label><select id="selSurveyStart">${visOpts(state.surveyStart)}</select>
+          <label>To:</label><select id="selSurveyEnd">${visOpts(state.surveyEnd)}</select>
+          <span style="font-size:11.5px;color:var(--text-muted);font-family:var(--font-mono);">(${len} sec · +${cost} time)</span>
+        </div>
+        <button id="btnExecSurvey" class="primary" ${disabled ? 'disabled' : ''}>🔭 Run Survey (+${cost} time)</button>
+      `;
+      $('selSurveyObj').addEventListener('change', (e) => { state.surveyObj = Number(e.target.value); });
+      $('selSurveyStart').addEventListener('change', (e) => { state.surveyStart = Number(e.target.value); renderRightControls(); });
+      $('selSurveyEnd').addEventListener('change', (e) => { state.surveyEnd = Number(e.target.value); renderRightControls(); });
+      $('btnExecSurvey').addEventListener('click', doSurvey);
+    } else if (state.activeActionTab === 'target') {
+      const visOpts = vis.map(s => `<option value="${s}">Sector ${s + 1}</option>`).join('');
+      box.innerHTML = `
+        <div style="font-size:12px;color:var(--text-muted);">Scan one visible sector directly. Remember: Planet X always <strong>appears empty</strong>!</div>
+        <div class="form-row">
+          <label>Sector:</label>
+          <select id="selTargetSec">${visOpts}</select>
+          <button id="btnExecTarget" class="primary" ${disabled || state.targetsLeft <= 0 ? 'disabled' : ''}>🎯 Target (+4 time)</button>
+        </div>
+      `;
+      $('btnExecTarget').addEventListener('click', doTarget);
+    } else if (state.activeActionTab === 'locate') {
+      let secOpts = '';
+      for (let s = 0; s < N; s++) secOpts += `<option value="${s}">Sector ${s + 1}</option>`;
+      const objOpts = [C, A, D, G, E].map(o => `<option value="${o}">${OBJ[o].name}</option>`).join('');
+      box.innerHTML = `
+        <div style="font-size:12px;color:var(--text-muted);">Name Planet X's sector AND the exact objects to its left &amp; right (+5 time · +10 pts if right!).</div>
+        <div class="form-row"><label>Planet X:</label><select id="selLocX">${secOpts}</select></div>
+        <div class="form-row"><label id="lblLocLeft">Left (S${N}):</label><select id="selLocLeft">${objOpts}</select></div>
+        <div class="form-row"><label id="lblLocRight">Right (S2):</label><select id="selLocRight">${objOpts}</select></div>
+        <button id="btnExecLocate" class="primary" ${disabled ? 'disabled' : ''}>✦ Locate Planet X (+5 time)</button>
+      `;
+      const syncNeighborLabels = () => {
+        const xs = Number($('selLocX').value);
+        $('lblLocLeft').textContent = `Left (S${leftOf(N, xs) + 1}):`;
+        $('lblLocRight').textContent = `Right (S${rightOf(N, xs) + 1}):`;
+      };
+      $('selLocX').addEventListener('change', syncNeighborLabels);
+      syncNeighborLabels();
+      $('btnExecLocate').addEventListener('click', doLocateX);
+    }
+
+    renderResearchPanel(disabled);
+  }
+
+  function renderResearchPanel(disabled) {
+    const N = state.N;
+    const c1t = N === 18 ? 8 : 6;
+    const c2t = N === 18 ? 16 : 12;
+    $('confPills').innerHTML = `
+      <span class="pill ${state.revealedConf[0] ? 'verified' : ''}" title="${state.revealedConf[0] ? state.puzzle.conferences[0].text : 'Unlocks when Earth reaches t=' + c1t}">${state.revealedConf[0] ? '✓ X1' : 'X1 @ t=' + c1t}</span>
+      <span class="pill ${state.revealedConf[1] ? 'verified' : ''}" title="${state.revealedConf[1] ? state.puzzle.conferences[1].text : 'Unlocks when Earth reaches t=' + c2t}">${state.revealedConf[1] ? '✓ X2' : 'X2 @ t=' + c2t}</span>
+    `;
+    const letters = 'ABCDEF';
+    let html = '';
+    if (state.lastWasResearch && !state.gameOver) {
+      html += `<div style="font-size:11px;color:var(--warn);font-weight:600;margin-bottom:6px;">Take another action (Survey, Target, or Locate) before researching again.</div>`;
+    }
+    html += `<div class="research-grid">`;
+    state.puzzle.research.forEach((r, idx) => {
+      const rev = state.revealedResearch[idx];
+      html += `<button class="res-btn ${rev ? 'revealed' : ''}" data-res="${idx}" ${disabled || rev || state.lastWasResearch ? 'disabled' : ''}>
+        <span class="rb-k"><span>${letters[idx]} · ${r.topic}</span><span>${rev ? '✓' : '+1t'}</span></span>
+        ${rev ? `<span class="rb-rule">${r.text}</span>` : `<span class="rb-t">Click to research topic ${letters[idx]}</span>`}
+      </button>`;
+    });
+    html += `</div>`;
+    const body = $('researchBody');
+    body.innerHTML = html;
+    body.querySelectorAll('[data-res]').forEach(b => b.addEventListener('click', () => doResearch(Number(b.dataset.res))));
+  }
+
+  function renderCompanionPanel() {
+    const N = state.N;
+    $('btnComp12').className = 'sm' + (N === 12 ? ' primary' : '');
+    $('btnComp18').className = 'sm' + (N === 18 ? ' primary' : '');
+    document.querySelectorAll('#compTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.comp === state.activeCompTab));
+    const box = $('compBody');
+    let secOpts = '';
+    for (let s = 0; s < N; s++) secOpts += `<option value="${s}">S${s + 1}</option>`;
+
+    if (state.activeCompTab === 'survey') {
+      box.innerHTML = `
+        <div class="form-row">
+          <label>Range:</label><select id="cSvStart">${secOpts}</select><span>to</span><select id="cSvEnd">${secOpts}</select>
+        </div>
+        <div class="form-row">
+          <label>Obj:</label>
+          <select id="cSvObj"><option value="${A}">Asteroids</option><option value="${C}">Comets</option><option value="${D}">Dwarf Planets</option><option value="${G}">Gas Clouds</option></select>
+          <label>Count:</label><input id="cSvCnt" type="number" min="0" max="4" value="1" style="width:54px;">
+          <button id="btnAddCompSurvey" class="primary sm">Add</button>
+        </div>
+      `;
+      $('btnAddCompSurvey').addEventListener('click', () => {
+        const s0 = Number($('cSvStart').value), s1 = Number($('cSvEnd').value);
+        const obj = Number($('cSvObj').value), cnt = Number($('cSvCnt').value);
+        const secs = sectorRangeList(N, s0, s1);
+        state.clues.push({ id: 'csv_' + Date.now(), kind: 'survey', text: `Survey S${s0 + 1}–S${s1 + 1}: ${cnt} ${cnt === 1 ? OBJ[obj].name : OBJ[obj].plural}`, checked: false, data: { sectors: secs, obj, count: cnt } });
+        renderAll();
+      });
+    } else if (state.activeCompTab === 'target') {
+      box.innerHTML = `
+        <div class="form-row">
+          <label>Sector:</label><select id="cTgSec">${secOpts}</select>
+          <label>Result:</label>
+          <select id="cTgRes">
+            <option value="-1">Appears Empty (E or X)</option>
+            <option value="${C}">Comet</option><option value="${A}">Asteroid</option>
+            <option value="${D}">Dwarf Planet</option><option value="${G}">Gas Cloud</option>
+          </select>
+          <button id="btnAddCompTarget" class="primary sm">Add</button>
+        </div>
+      `;
+      $('btnAddCompTarget').addEventListener('click', () => {
+        const s = Number($('cTgSec').value), res = Number($('cTgRes').value);
+        const ae = res === -1;
+        state.clues.push({ id: 'ctg_' + Date.now(), kind: 'target', text: ae ? `Target S${s + 1}: Appears EMPTY (E or X)` : `Target S${s + 1}: ${OBJ[res].name}`, checked: false, data: { sector: s, obj: res, appearsEmpty: ae } });
+        renderAll();
+      });
+    } else if (state.activeCompTab === 'start') {
+      box.innerHTML = `
+        <div class="form-row">
+          <label>Sector:</label><select id="cStSec">${secOpts}</select>
+          <label>is NOT:</label>
+          <select id="cStObj"><option value="${C}">Comet</option><option value="${A}">Asteroid</option><option value="${D}">Dwarf Planet</option><option value="${G}">Gas Cloud</option><option value="${E}">Empty</option></select>
+          <button id="btnAddCompStart" class="primary sm">Add &amp; Cross</button>
+        </div>
+      `;
+      $('btnAddCompStart').addEventListener('click', () => {
+        const s = Number($('cStSec').value), obj = Number($('cStObj').value);
+        state.clues.push({ id: 'cst_' + Date.now(), kind: 'start', text: `Start Info: S${s + 1} is NOT ${OBJ[obj].name}.`, checked: false, data: { sector: s, obj } });
+        if (state.marks[s][obj] !== 'lock') { pushUndo(); state.marks[s][obj] = 'x'; }
+        renderAll();
+      });
+    } else {
+      box.innerHTML = `
+        <div class="form-row">
+          <input id="cNoteTxt" type="text" placeholder="Type Research A–F or Conference X1/X2 note..." style="flex:1;">
+          <button id="btnAddCompNote" class="primary sm">Add Note</button>
+        </div>
+      `;
+      $('btnAddCompNote').addEventListener('click', () => {
+        const txt = $('cNoteTxt').value.trim();
+        if (!txt) return;
+        state.clues.push({ id: 'cn_' + Date.now(), kind: 'research', text: txt, checked: false, data: null });
+        $('cNoteTxt').value = '';
+        renderAll();
+      });
+    }
+  }
+
+  // === CLUE NOTEBOOK ===
+  function renderClueNotebook() {
+    document.querySelectorAll('#logTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.log === state.activeLogTab));
+    const list = $('clueList');
+    list.innerHTML = '';
+
+    if (state.activeLogTab === 'theories') {
+      if (state.theories.length === 0) {
+        list.innerHTML = `<div class="empty-state">No theories submitted yet. Theories unlock during Theory Phases every ${state.N === 18 ? 4 : 3} time ticks.</div>`;
+        return;
+      }
+      state.theories.slice().reverse().forEach(th => {
+        const div = document.createElement('div');
+        div.className = 'clue-item';
+        const who = th.owner === 'you' ? 'YOU' : 'BOT';
+        const objLabel = (th.owner === 'you' || th.resolved) ? OBJ[th.obj].name : 'Hidden Theory';
+        const status = th.resolved
+          ? (th.correct ? `<span style="color:var(--ok);font-weight:800;">✓ +${theoryPointsFor(state.N, th.obj) + (th.firstBonus ? 1 : 0)} pts</span>` : `<span style="color:var(--err);font-weight:800;">✕ Wrong</span>`)
+          : `<span style="color:var(--text-muted);">Review ${th.step}/3</span>`;
+        div.innerHTML = `<div><span class="clue-tag ${th.owner === 'bot' ? 'bot' : 'survey'}">${who}</span> S${th.sector + 1}: <strong>${objLabel}</strong></div>${status}`;
+        list.appendChild(div);
+      });
+      return;
+    }
+
+    const filtered = state.clues.filter(cl => {
+      if (state.activeLogTab === 'all') return true;
+      if (state.activeLogTab === 'scans') return cl.kind === 'survey' || cl.kind === 'target' || cl.kind === 'start' || cl.kind === 'peer';
+      if (state.activeLogTab === 'rules') return cl.kind === 'research' || cl.kind === 'conf';
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty-state">No clues logged in this category yet.</div>`;
+      return;
+    }
+
+    filtered.slice().reverse().forEach(cl => {
+      const div = document.createElement('div');
+      div.className = 'clue-item' + (cl.checked ? ' checked' : '');
+      const tagClass = cl.kind === 'conf' ? 'conf-x' : cl.kind === 'survey' ? 'survey' : cl.kind === 'target' ? 'target' : cl.kind === 'peer' ? 'peer' : cl.kind === 'bot' ? 'bot' : '';
+      const tagText = cl.kind === 'conf' ? 'CONF' : cl.kind === 'research' ? 'RES' : cl.kind === 'survey' ? 'SURV' : cl.kind === 'target' ? 'TARG' : cl.kind === 'peer' ? 'PEER' : cl.kind === 'start' ? 'START' : cl.kind === 'bot' ? 'BOT' : 'LOC';
+      div.innerHTML = `<div style="display:flex;gap:7px;align-items:flex-start;"><span class="clue-tag ${tagClass}">${tagText}</span><span>${cl.text}</span></div>`;
+      div.title = 'Click to check off / dim this clue';
+      div.addEventListener('click', () => { cl.checked = !cl.checked; renderClueNotebook(); });
+      if (cl.kind === 'survey' && cl.data && cl.data.sectors) {
+        div.addEventListener('mouseenter', () => { state.hoverArc = cl.data.sectors; renderWheel(state.warnSectors); });
+        div.addEventListener('mouseleave', () => { state.hoverArc = null; renderWheel(state.warnSectors); });
+      }
+      list.appendChild(div);
+    });
+  }
+
+  // === SKY BOOK MODAL ===
+  function updateBookBadge() {
+    const solved = Object.keys(saveData.records).length;
+    $('bookBadge').textContent = `${solved}/${PUZZLE_BOOK.length}`;
+  }
+
+  function renderBookModal() {
+    document.querySelectorAll('#bookVolTabs button').forEach(b => {
+      const active = Number(b.dataset.bvol) === state.activeBookVol;
+      b.className = active ? 'primary' : '';
+    });
+    const list = PUZZLE_BOOK.filter(p => p.vol === state.activeBookVol);
+    const solvedInVol = list.filter(p => saveData.records[p.id]).length;
+    $('bookProgressText').textContent = `${solvedInVol} / ${list.length} skies solved in this volume · Every sky is verified to have 1 unique Planet X position with zero ambiguity.`;
+    const grid = $('bookGrid');
+    grid.innerHTML = '';
+    for (const p of list) {
+      const rec = saveData.records[p.id];
+      const btn = document.createElement('button');
+      btn.className = 'book-card' + (state.puzzle && state.puzzle.id === p.id ? ' current' : '') + (rec ? ' solved' : '');
+      btn.innerHTML = `
+        <div class="bc-top">
+          <span>${p.volName} #${p.num}</span>
+          <span style="font-family:var(--font-mono);font-size:11.5px;color:${rec ? 'var(--ok)' : 'var(--text-dim)'};">${rec ? '★ ' + rec.bestScore : '—'}</span>
+        </div>
+        <div class="bc-sub">${p.sectors} sec · ${p.baseAmbiguousX}→1 X spots</div>
+      `;
+      btn.addEventListener('click', () => {
+        if (state.mode === 'companion') state.mode = 'bot';
+        startPuzzle(p);
+        closeModal('bookModal');
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  // === MODALS & EVENTS ===
+  function openModal(id) {
+    if (id === 'bookModal') renderBookModal();
+    if (id === 'syncModal') $('syncBox').value = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, records: saveData.records }))));
+    $(id).classList.add('open');
+  }
+  function closeModal(id) { $(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); }));
+
+  document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+    const m = b.dataset.mode;
+    if (m === state.mode) return;
+    state.mode = m;
+    if (m === 'companion') startCompanionSheet(state.N);
+    else startPuzzle(state.puzzle || PUZZLE_BOOK[0]);
+  }));
+
+  $('btnBook').addEventListener('click', () => openModal('bookModal'));
+  $('btnRules').addEventListener('click', () => openModal('rulesModal'));
+  $('btnSync').addEventListener('click', () => openModal('syncModal'));
+  $('btnCoach').addEventListener('click', () => {
+    saveData.coachOn = !saveData.coachOn;
+    persistSave();
+    renderAll();
+    showToast(saveData.coachOn ? 'Rule Coach enabled — will flag rule slips & contradictions.' : 'Rule Coach turned off (pure deduction).');
+  });
+  $('btnAutoCross').addEventListener('click', () => {
+    saveData.autoCross = !saveData.autoCross;
+    persistSave();
+    renderHeader();
+  });
+  $('btnTheme').addEventListener('click', () => {
+    saveData.theme = saveData.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', saveData.theme);
+    $('btnTheme').textContent = saveData.theme === 'dark' ? '☀️' : '🌙';
+    persistSave();
+    renderAll();
+  });
+
+  // Undo / Redo / What-If / Clear
+  function doUndo() {
+    if (state.undoStack.length === 0) return;
+    state.redoStack.push(cloneMarks(state.marks));
+    state.marks = state.undoStack.pop();
+    renderAll();
+  }
+  function doRedo() {
+    if (state.redoStack.length === 0) return;
+    state.undoStack.push(cloneMarks(state.marks));
+    state.marks = state.redoStack.pop();
+    renderAll();
+  }
+  $('btnUndo').addEventListener('click', doUndo);
+  $('btnRedo').addEventListener('click', doRedo);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); }
+  });
+
+  $('btnWhatIf').addEventListener('click', () => {
+    if (!state.whatIfActive) {
+      state.whatIfActive = true;
+      state.whatIfBase = cloneMarks(state.marks);
+      renderAll();
+      showToast('What-If branch started — test assumptions safely!');
+    } else {
+      state.whatIfActive = false;
+      state.whatIfBase = null;
+      renderAll();
+    }
+  });
+  $('btnWhatIfKeep').addEventListener('click', () => {
+    state.whatIfActive = false;
+    state.whatIfBase = null;
+    renderAll();
+    showToast('Kept What-If marks.');
+  });
+  $('btnWhatIfDiscard').addEventListener('click', () => {
+    if (state.whatIfBase) {
+      pushUndo();
+      state.marks = cloneMarks(state.whatIfBase);
+    }
+    state.whatIfActive = false;
+    state.whatIfBase = null;
+    renderAll();
+    showToast('Discarded What-If branch.');
+  });
+
+  $('btnClearSheet').addEventListener('click', () => {
+    pushUndo();
+    state.marks = makeEmptyMarks(state.N);
+    state.whatIfActive = false;
+    state.whatIfBase = null;
+    renderAll();
+  });
+
+  $('btnApplyStart').addEventListener('click', () => {
+    pushUndo();
+    let applied = 0;
+    for (const cl of state.clues) {
+      if (cl.kind === 'start' && cl.data) {
+        const { sector, obj } = cl.data;
+        if (state.marks[sector][obj] === '') { state.marks[sector][obj] = 'x'; applied++; }
+        cl.checked = true;
+      }
+    }
+    renderAll();
+    showToast(`Applied ${applied} starting eliminations to your sheet.`);
+  });
+  $('btnRestartSky').addEventListener('click', () => {
+    if (state.puzzle) startPuzzle(state.puzzle);
+  });
+
+  $('startDiffSelect').addEventListener('change', (e) => {
+    state.startClueCount = Number(e.target.value);
+    if (state.puzzle && state.mode !== 'companion') startPuzzle(state.puzzle);
+  });
+  $('botDiffSelect').addEventListener('change', (e) => { state.botDiff = e.target.value; });
+
+  document.querySelectorAll('#actionTabs .tab-btn').forEach(b => b.addEventListener('click', () => { state.activeActionTab = b.dataset.act; renderRightControls(); }));
+  document.querySelectorAll('#compTabs .tab-btn').forEach(b => b.addEventListener('click', () => { state.activeCompTab = b.dataset.comp; renderCompanionPanel(); }));
+  document.querySelectorAll('#logTabs .tab-btn').forEach(b => b.addEventListener('click', () => { state.activeLogTab = b.dataset.log; renderClueNotebook(); }));
+  document.querySelectorAll('#bookVolTabs button').forEach(b => b.addEventListener('click', () => { state.activeBookVol = Number(b.dataset.bvol); renderBookModal(); }));
+
+  $('btnComp12').addEventListener('click', () => startCompanionSheet(12));
+  $('btnComp18').addEventListener('click', () => startCompanionSheet(18));
+  $('btnCompReset').addEventListener('click', () => startCompanionSheet(state.N));
+
+  $('btnGenStd').addEventListener('click', () => {
+    const p = generateEndlessSkyJS(12);
+    if (p) { if (state.mode === 'companion') state.mode = 'bot'; startPuzzle(p); closeModal('bookModal'); showToast(`Generated verified 12-sector sky in ${p.verifiedMs}ms!`); }
+  });
+  $('btnGenExp').addEventListener('click', () => {
+    const p = generateEndlessSkyJS(18);
+    if (p) { if (state.mode === 'companion') state.mode = 'bot'; startPuzzle(p); closeModal('bookModal'); showToast(`Generated verified 18-sector sky in ${p.verifiedMs}ms!`); }
+  });
+
+  // Sync handlers
+  function mergeRecs(obj) {
+    const recs = obj.records || obj;
+    let n = 0;
+    for (const [id, r] of Object.entries(recs)) {
+      if (!r || typeof r.bestScore !== 'number') continue;
+      const p = saveData.records[id];
+      if (!p || r.bestScore > p.bestScore) { saveData.records[id] = r; n++; }
+    }
+    persistSave();
+    updateBookBadge();
+    return n;
+  }
+  $('btnCopySync').addEventListener('click', async () => {
+    const code = $('syncBox').value;
+    try { await navigator.clipboard.writeText(code); showToast('Save code copied!'); }
+    catch (_) { $('syncBox').select(); document.execCommand('copy'); showToast('Save code copied!'); }
+  });
+  $('btnMergeSync').addEventListener('click', () => {
+    try {
+      const raw = $('syncBox').value.trim();
+      const parsed = JSON.parse(raw.startsWith('{') ? raw : decodeURIComponent(escape(atob(raw))));
+      showToast(`Merged ${mergeRecs(parsed)} sky records!`);
+      closeModal('syncModal');
+    } catch (_) { showToast('Invalid save code.'); }
+  });
+  $('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ v: 1, records: saveData.records }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'planet-x-progress.json'; a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $('btnImportJson').addEventListener('click', () => $('fileImport').click());
+  $('fileImport').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { try { showToast(`Imported ${mergeRecs(JSON.parse(rd.result))} records!`); closeModal('syncModal'); } catch (_) { showToast('Invalid JSON.'); } };
+    rd.readAsText(f);
+  });
+  $('btnResetAll').addEventListener('click', () => {
+    if (confirm('Erase all saved Sky Book records?')) { saveData.records = {}; persistSave(); updateBookBadge(); closeModal('syncModal'); }
+  });
+
+  // === RENDER 6-PATTERN DWARF PLANET BAND DIAGRAMS ===
+  function buildDwarfBandHtml() {
+    return D_PATTERNS_6.map(pat => {
+      const set = new Set(pat);
+      let slots = '';
+      for (let i = 0; i < 6; i++) {
+        if (i === 0 || i === 5) slots += `<span class="dbr-slot is-end" title="Boundary Dwarf Planet">D</span>`;
+        else if (set.has(i)) slots += `<span class="dbr-slot is-d" title="Interior Dwarf Planet">D</span>`;
+        else slots += `<span class="dbr-slot is-gap" title="Non-Dwarf sector">·</span>`;
+      }
+      return `<div class="dbr-pat">${slots}</div>`;
+    }).join('');
+  }
+  $('dwarfBandGrid').innerHTML = buildDwarfBandHtml();
+  $('rulesDwarfGrid').innerHTML = buildDwarfBandHtml();
+
+  // === BOOT ===
+  document.documentElement.setAttribute('data-theme', saveData.theme);
+  $('btnTheme').textContent = saveData.theme === 'dark' ? '☀️' : '🌙';
+  const initPuzzle = PUZZLE_BOOK.find(p => p.id === saveData.lastBookId) || PUZZLE_BOOK[0];
+  startPuzzle(initPuzzle);
+})();
+</script>
+</body>
+</html>
