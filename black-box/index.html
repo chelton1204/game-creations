@@ -1,0 +1,2464 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Box — Classic Logic Deduction &amp; Verified Puzzle Book</title>
+<style>
+  :root {
+    --bg: #0d1016;
+    --bg-elev: #151a24;
+    --bg-card: #1a202d;
+    --bg-hover: #222a3a;
+    --border: #2a3346;
+    --border-strong: #3c4863;
+    --text: #e8ecf4;
+    --text-muted: #93a0b8;
+    --text-dim: #67748d;
+    --board-bg: #0b0e14;
+    --cell-bg: #121722;
+    --cell-hover: #1b2334;
+    --cell-line: #232c3f;
+    --accent: #e5a93c;
+    --accent-soft: rgba(229, 169, 60, 0.16);
+    --accent-glow: rgba(229, 169, 60, 0.42);
+    --hit: #ef5b5b;
+    --hit-bg: rgba(239, 91, 91, 0.18);
+    --reflect: #a78bfa;
+    --reflect-bg: rgba(167, 139, 250, 0.18);
+    --detour: #38bdf8;
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.16);
+    --warn: #fbbf24;
+    --port-bg: #1c2433;
+    --port-hover: #29354a;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #f3efe6;
+    --bg-elev: #faf7f0;
+    --bg-card: #ffffff;
+    --bg-hover: #efeae0;
+    --border: #ddd5c5;
+    --border-strong: #c2b69f;
+    --text: #1c2026;
+    --text-muted: #5a6270;
+    --text-dim: #8a9099;
+    --board-bg: #171c26;
+    --cell-bg: #1e2431;
+    --cell-hover: #293245;
+    --cell-line: #2f394e;
+    --accent: #c98216;
+    --accent-soft: rgba(201, 130, 22, 0.14);
+    --accent-glow: rgba(229, 169, 60, 0.45);
+    --hit: #dc3545;
+    --hit-bg: rgba(220, 53, 69, 0.14);
+    --reflect: #7c3aed;
+    --reflect-bg: rgba(124, 58, 237, 0.14);
+    --detour: #0284c7;
+    --ok: #059669;
+    --ok-bg: rgba(5, 150, 105, 0.14);
+    --warn: #d97706;
+    --port-bg: #ebe5d8;
+    --port-hover: #dfd6c3;
+    --shadow: 0 10px 28px rgba(45, 36, 20, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1b2232, #0c1018);
+    border: 1px solid var(--accent);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 14px var(--accent-soft);
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    font-size: 16px;
+    line-height: 1.1;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(229, 169, 60, 0.3);
+  }
+  .pill.verified {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+  button:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary {
+    background: var(--accent);
+    color: #111318;
+    border-color: var(--accent);
+  }
+  button.primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  button.danger {
+    color: var(--hit);
+    border-color: rgba(239, 91, 91, 0.35);
+  }
+  button.danger:hover:not(:disabled) {
+    background: var(--hit-bg);
+    border-color: var(--hit);
+  }
+  button.active-tool {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  button.icon-btn {
+    padding: 7px 10px;
+  }
+
+  /* Main layout */
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 20px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 355px;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Board panel */
+  .board-panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .puzzle-header-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .puzzle-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .puzzle-heading h1 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .puzzle-meta {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  /* Interactive Board Grid */
+  .board-stage {
+    position: relative;
+    width: 100%;
+    max-width: 556px;
+    aspect-ratio: 1 / 1;
+    user-select: none;
+  }
+  .board-matrix {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    gap: 4px;
+    align-items: stretch;
+    justify-items: stretch;
+  }
+  .corner-spacer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  /* Edge Ports */
+  .port-btn {
+    padding: 0;
+    border-radius: 7px;
+    background: var(--port-bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    position: relative;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .port-btn:hover {
+    background: var(--port-hover);
+    border-color: var(--accent);
+    color: var(--text);
+    z-index: 4;
+  }
+  .port-btn .p-num {
+    font-size: 9.5px;
+    opacity: 0.65;
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-weight: 600;
+  }
+  .port-btn .p-res {
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .port-btn.unfired .p-num {
+    position: static;
+    font-size: 12.5px;
+    opacity: 0.9;
+  }
+  .port-btn.hit {
+    background: var(--hit-bg);
+    border-color: var(--hit);
+    color: var(--hit);
+  }
+  .port-btn.reflect {
+    background: var(--reflect-bg);
+    border-color: var(--reflect);
+    color: var(--reflect);
+  }
+  .port-btn.detour {
+    border-width: 1.5px;
+  }
+  .port-btn.highlighted {
+    box-shadow: 0 0 0 2.5px var(--accent), 0 0 14px var(--accent-glow);
+    transform: scale(1.06);
+    z-index: 6;
+  }
+
+  /* Inner Black Box Grid */
+  .inner-box-wrap {
+    position: relative;
+    background: var(--board-bg);
+    border: 2px solid var(--border-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+  }
+  .inner-grid {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 2;
+  }
+  .grid-cell {
+    border-right: 1px solid var(--cell-line);
+    border-bottom: 1px solid var(--cell-line);
+    background: var(--cell-bg);
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s;
+  }
+  .grid-cell:hover {
+    background: var(--cell-hover);
+  }
+  .grid-cell.halo-highlight {
+    background: rgba(229, 169, 60, 0.085);
+  }
+  .grid-cell .coord-hint {
+    position: absolute;
+    bottom: 2px;
+    right: 3px;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    color: rgba(147, 160, 184, 0.25);
+    pointer-events: none;
+  }
+
+  /* Cell Markers */
+  .atom-guess {
+    width: 60%;
+    height: 60%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe699, #e5a93c 55%, #9d6812 100%);
+    box-shadow: 0 0 14px var(--accent-glow), inset 0 -3px 6px rgba(0,0,0,0.4);
+    pointer-events: none;
+    animation: popIn 0.15s ease-out;
+  }
+  .atom-correct {
+    width: 64%;
+    height: 64%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #a7f3d0, #34d399 55%, #047857 100%);
+    box-shadow: 0 0 16px rgba(52, 211, 153, 0.55);
+    display: grid;
+    place-items: center;
+    color: #06281c;
+    font-weight: 900;
+    font-size: 16px;
+    pointer-events: none;
+  }
+  .atom-wrong {
+    width: 60%;
+    height: 60%;
+    border-radius: 50%;
+    background: rgba(239, 91, 91, 0.22);
+    border: 2.5px solid var(--hit);
+    display: grid;
+    place-items: center;
+    color: var(--hit);
+    font-weight: 900;
+    font-size: 16px;
+    pointer-events: none;
+  }
+  .atom-missed {
+    width: 64%;
+    height: 64%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,230,153,0.45), rgba(229,169,60,0.28));
+    border: 2.5px dashed var(--accent);
+    box-shadow: 0 0 12px var(--accent-soft);
+    pointer-events: none;
+  }
+  .note-x {
+    color: rgba(147, 160, 184, 0.55);
+    font-size: 18px;
+    font-weight: 700;
+    pointer-events: none;
+    line-height: 1;
+  }
+  .note-q {
+    color: var(--detour);
+    font-size: 17px;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  /* SVG Ray Layer */
+  .ray-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .ray-path-anim {
+    stroke-dasharray: 2000;
+    stroke-dashoffset: 2000;
+    animation: drawRay 0.48s ease-out forwards;
+  }
+  @keyframes drawRay {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes popIn {
+    from { transform: scale(0.55); opacity: 0.3; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* Controls beneath board */
+  .board-toolbar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+  .tool-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Post-game Banner */
+  .result-banner {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .result-banner.show { display: flex; }
+  .result-banner.perfect {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .result-banner.partial {
+    border-color: var(--warn);
+    background: var(--accent-soft);
+  }
+  .result-title {
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .result-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Right Sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Stats Grid */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 8px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .atom-pips {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .pips-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .pip {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .pip.filled {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+  .pip.over {
+    background: var(--hit);
+    border-color: var(--hit);
+  }
+
+  /* Quick Call Input */
+  .call-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .call-form input {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    outline: none;
+  }
+  .call-form input:focus {
+    border-color: var(--accent);
+  }
+
+  /* Call and Response Log */
+  .log-list {
+    max-height: 315px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-right: 2px;
+  }
+  .log-empty {
+    text-align: center;
+    padding: 24px 12px;
+    color: var(--text-dim);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .log-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .log-row:hover, .log-row.active-ray {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+  }
+  .log-idx { color: var(--text-dim); font-size: 11px; }
+  .log-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .log-badge.hit { background: var(--hit-bg); color: var(--hit); }
+  .log-badge.reflect { background: var(--reflect-bg); color: var(--reflect); }
+  .log-badge.detour { background: rgba(56, 189, 248, 0.15); color: var(--detour); }
+
+  /* Book Nav Footer */
+  .book-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .book-nav button { flex: 1; justify-content: center; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+  .modal.narrow { max-width: 540px; }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head h2 { font-size: 17px; font-weight: 800; }
+  .modal-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Puzzle Book Tabs & Grid */
+  .vol-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .vol-tab {
+    flex: 1;
+    min-width: 130px;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 9px 11px;
+    gap: 2px;
+  }
+  .vol-tab .vt-name { font-size: 13px; font-weight: 700; }
+  .vol-tab .vt-meta { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+  .vol-tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .vol-tab.active .vt-name { color: var(--accent); }
+
+  .progress-bar-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .progress-bar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 7px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--ok));
+    transition: width 0.25s ease;
+  }
+
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 9px;
+  }
+  .puzzle-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 5px;
+    text-align: left;
+    transition: border-color 0.14s, transform 0.1s;
+  }
+  .puzzle-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .puzzle-card.current {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .puzzle-card.solved-perfect {
+    border-color: rgba(52, 211, 153, 0.5);
+    background: linear-gradient(180deg, var(--bg-card), rgba(52, 211, 153, 0.08));
+  }
+  .pc-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .pc-score {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ok);
+  }
+  .pc-meta {
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+
+  /* Rules diagrams */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .rule-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rule-card h3 { font-size: 13.5px; font-weight: 700; }
+  .rule-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+  .rule-svg-box {
+    background: #10151f;
+    border-radius: 8px;
+    padding: 6px;
+    border: 1px solid #253047;
+    display: grid;
+    place-items: center;
+  }
+
+  /* Sync / Endless form */
+  .sync-textarea {
+    width: 100%;
+    min-height: 92px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    resize: vertical;
+  }
+  .endless-opts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .endless-opt {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+    gap: 4px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--bg-card);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="3" width="18" height="18" rx="3" stroke="#e5a93c" stroke-width="1.6"/>
+        <circle cx="12" cy="12" r="4" fill="#e5a93c"/>
+        <path d="M1 8H7L10 5V1" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">BLACK BOX</div>
+      <div class="brand-sub">
+        <span>Classic Deduction &amp; Puzzle Book</span>
+        <span class="pill verified" title="Every puzzle in the book is mathematically proven to have a single unique solution">✓ 100% Unique Solutions</span>
+      </div>
+    </div>
+  </div>
+  <div class="nav-actions">
+    <button id="btnBook" class="primary">📖 Puzzle Book <span id="bookCountBadge" style="opacity:.85;font-family:var(--font-mono);font-size:11.5px;"></span></button>
+    <button id="btnEndless">🎲 Endless Unique</button>
+    <button id="btnRules">❓ How to Play</button>
+    <button id="btnSync">💾 Sync / Save</button>
+    <button id="btnTheme" class="icon-btn" title="Toggle light / dark theme">☀️</button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <!-- Left: Interactive Board -->
+  <section class="board-panel">
+    <div class="puzzle-header-bar">
+      <div class="puzzle-heading">
+        <h1 id="puzzleTitle">Classic #1</h1>
+        <span class="pill" id="puzzleSpecPill">8×8 · 4 Atoms</span>
+        <span class="pill verified" id="puzzleVerifyPill">Unique Solution</span>
+      </div>
+      <div class="puzzle-meta" id="puzzleBestMeta">Not yet solved</div>
+    </div>
+
+    <div id="resultBanner" class="result-banner">
+      <div>
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-sub" id="resultSub"></div>
+      </div>
+      <div class="tool-group">
+        <button id="btnShowAllRays">✨ Show All Rays</button>
+        <button id="btnRetryPuzzle">↺ Replay</button>
+        <button id="btnBannerNext" class="primary">Next Puzzle →</button>
+      </div>
+    </div>
+
+    <div class="board-stage">
+      <div id="boardMatrix" class="board-matrix"></div>
+    </div>
+
+    <div class="board-toolbar">
+      <div class="tool-group" role="group" aria-label="Cell marker tool">
+        <button id="toolAtom" class="active-tool" title="Left-click cells to place/remove atom guess">● Atom</button>
+        <button id="toolEmpty" title="Mark cells definitely empty (or Right-click any cell)">× Empty</button>
+        <button id="toolMaybe" title="Mark cells as candidate (or Shift+click any cell)">? Maybe</button>
+        <button id="btnHalo" title="Visually outline the 3×3 influence area around your own guesses">◎ Field Halo</button>
+        <button id="btnClearNotes" title="Clear × and ? notes while keeping atom guesses">Clear Notes</button>
+      </div>
+      <div class="tool-group">
+        <button id="btnGiveUp" class="danger">Reveal</button>
+        <button id="btnSubmit" class="primary">Submit Solution</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right: Scoreboard & Call-and-Response Log -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-title">
+        <span>Mission Telemetry</span>
+        <span style="font-weight:500;text-transform:none;letter-spacing:0;">Lower score is better</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="statScore">0</div>
+          <div class="stat-lbl">Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statRays">0</div>
+          <div class="stat-lbl">Rays Fired</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statBest">—</div>
+          <div class="stat-lbl">Best</div>
+        </div>
+      </div>
+      <div class="atom-pips">
+        <span id="atomCountLabel">Atoms placed: 0 / 4</span>
+        <div class="pips-dots" id="atomPips"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Call &amp; Response Log</span>
+        <span id="logHintText" style="font-weight:500;text-transform:none;letter-spacing:0;font-size:11px;">Click a port or enter #</span>
+      </div>
+      <form id="callForm" class="call-form">
+        <input id="portInput" type="number" min="1" max="32" placeholder="Fire port # (1–32)..." autocomplete="off">
+        <button type="submit">Fire Ray</button>
+      </form>
+      <div id="logList" class="log-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="book-nav">
+        <button id="btnPrev">← Prev</button>
+        <button id="btnResetBoard" title="Restart current puzzle">↺ Restart</button>
+        <button id="btnNext">Next →</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Puzzle Book Modal -->
+<div id="bookModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="bookModalTitle">📖 Verified Unique-Solution Puzzle Book</h2>
+      <button class="icon-btn" data-close="bookModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-top">
+          <span id="bookProgressLabel"><strong>0 / 100</strong> puzzles solved</span>
+          <span id="bookPerfectLabel" style="color:var(--ok);font-weight:700;">0 Perfect</span>
+        </div>
+        <div class="progress-track"><div id="bookProgressFill" class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div id="volTabs" class="vol-tabs"></div>
+      <div id="puzzleGrid" class="puzzle-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Endless Unique Generator Modal -->
+<div id="endlessModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="endlessModalTitle">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h2 id="endlessModalTitle">🎲 Generate Fresh Unique Puzzle</h2>
+      <button class="icon-btn" data-close="endlessModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.5;">
+        Generate an unlimited supply of brand-new offline puzzles. Every generated board is checked in real time by the built-in solver to guarantee a <strong>single unique solution</strong> with zero ambiguity.
+      </p>
+      <div class="endless-opts">
+        <button class="endless-opt" data-gen="6,3">
+          <span style="font-size:14px;font-weight:800;color:var(--accent);">Apprentice</span>
+          <span style="font-size:12px;color:var(--text-muted);">6×6 · 3 Atoms</span>
+        </button>
+        <button class="endless-opt" data-gen="8,4">
+          <span style="font-size:14px;font-weight:800;color:var(--accent);">Classic</span>
+          <span style="font-size:12px;color:var(--text-muted);">8×8 · 4 Atoms</span>
+        </button>
+        <button class="endless-opt" data-gen="8,5">
+          <span style="font-size:14px;font-weight:800;color:var(--accent);">Master</span>
+          <span style="font-size:12px;color:var(--text-muted);">8×8 · 5 Atoms</span>
+        </button>
+      </div>
+      <div id="genStatus" style="font-size:12.5px;color:var(--text-muted);min-height:18px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- How to Play Modal -->
+<div id="rulesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="rulesModalTitle">❓ How to Play Black Box</h2>
+      <button class="icon-btn" data-close="rulesModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;line-height:1.55;color:var(--text-muted);">
+        Hidden inside the Black Box are several <strong>atoms</strong>. Fire rays into any numbered border port and deduce every atom's exact position from how the rays respond.
+      </p>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <h3>1. Direct Hit (<span style="color:var(--hit)">H</span>)</h3>
+          <div class="rule-svg-box">
+            <svg width="160" height="84" viewBox="0 0 160 84">
+              <g stroke="#2a354d" stroke-width="1">
+                <rect x="20" y="12" width="120" height="60" fill="#151b28"/>
+                <line x1="50" y1="12" x2="50" y2="72"/><line x1="80" y1="12" x2="80" y2="72"/><line x1="110" y1="12" x2="110" y2="72"/>
+                <line x1="20" y1="42" x2="140" y2="42"/>
+              </g>
+              <circle cx="95" cy="27" r="9" fill="#e5a93c"/>
+              <line x1="6" y1="27" x2="84" y2="27" stroke="#ef5b5b" stroke-width="3" stroke-linecap="round"/>
+              <text x="8" y="21" fill="#ef5b5b" font-size="11" font-weight="800" font-family="monospace">H</text>
+            </svg>
+          </div>
+          <p>A ray traveling directly into an atom is <strong>absorbed</strong> and never exits. Hits always take priority over deflections or reflections.</p>
+        </div>
+
+        <div class="rule-card">
+          <h3>2. 90° Deflection (Detour)</h3>
+          <div class="rule-svg-box">
+            <svg width="160" height="84" viewBox="0 0 160 84">
+              <g stroke="#2a354d" stroke-width="1">
+                <rect x="20" y="12" width="120" height="60" fill="#151b28"/>
+                <line x1="50" y1="12" x2="50" y2="72"/><line x1="80" y1="12" x2="80" y2="72"/><line x1="110" y1="12" x2="110" y2="72"/>
+                <line x1="20" y1="42" x2="140" y2="42"/>
+              </g>
+              <circle cx="95" cy="57" r="9" fill="#e5a93c"/>
+              <polyline points="6,27 65,27 65,4" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="7" y="21" fill="#38bdf8" font-size="11" font-weight="800" font-family="monospace">1</text>
+              <text x="71" y="11" fill="#38bdf8" font-size="11" font-weight="800" font-family="monospace">1</text>
+            </svg>
+          </div>
+          <p>If an atom sits <strong>diagonally ahead</strong> (front-left or front-right), the ray bends <strong>90° away</strong> from it and exits another port with a matching number.</p>
+        </div>
+
+        <div class="rule-card">
+          <h3>3. Edge Reflection (<span style="color:var(--reflect)">R</span>)</h3>
+          <div class="rule-svg-box">
+            <svg width="160" height="84" viewBox="0 0 160 84">
+              <g stroke="#2a354d" stroke-width="1">
+                <rect x="20" y="12" width="120" height="60" fill="#151b28"/>
+                <line x1="50" y1="12" x2="50" y2="72"/><line x1="80" y1="12" x2="80" y2="72"/><line x1="110" y1="12" x2="110" y2="72"/>
+                <line x1="20" y1="42" x2="140" y2="42"/>
+              </g>
+              <circle cx="35" cy="57" r="9" fill="#e5a93c"/>
+              <path d="M 6 24 L 22 24 Q 26 27 22 30 L 6 30" fill="none" stroke="#a78bfa" stroke-width="2.6" stroke-linecap="round"/>
+              <text x="7" y="19" fill="#a78bfa" font-size="11" font-weight="800" font-family="monospace">R</text>
+            </svg>
+          </div>
+          <p>An atom sitting right on the edge next to your entry port prevents the ray from entering, bouncing it straight back out as a <strong>Reflection</strong>.</p>
+        </div>
+
+        <div class="rule-card">
+          <h3>4. Double Reflection (<span style="color:var(--reflect)">R</span>)</h3>
+          <div class="rule-svg-box">
+            <svg width="160" height="84" viewBox="0 0 160 84">
+              <g stroke="#2a354d" stroke-width="1">
+                <rect x="20" y="12" width="120" height="60" fill="#151b28"/>
+                <line x1="50" y1="12" x2="50" y2="72"/><line x1="80" y1="12" x2="80" y2="72"/><line x1="110" y1="12" x2="110" y2="72"/>
+                <line x1="20" y1="32" x2="140" y2="32"/><line x1="20" y1="52" x2="140" y2="52"/>
+              </g>
+              <circle cx="95" cy="22" r="7.5" fill="#e5a93c"/>
+              <circle cx="95" cy="62" r="7.5" fill="#e5a93c"/>
+              <path d="M 6 39 L 68 39 Q 74 42 68 45 L 6 45" fill="none" stroke="#a78bfa" stroke-width="2.6" stroke-linecap="round"/>
+              <text x="7" y="34" fill="#a78bfa" font-size="11" font-weight="800" font-family="monospace">R</text>
+            </svg>
+          </div>
+          <p>When two atoms flank the path ahead symmetrically, the ray makes a <strong>180° U-turn</strong> and exits out the exact same port it entered.</p>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <h3>Classic Scoring (Lower is Better) &amp; Controls</h3>
+        <p>
+          • <strong>+1 point</strong> for each Hit (H) or Reflection (R) marker.<br>
+          • <strong>+2 points</strong> for each ray that enters one port and exits another.<br>
+          • <strong>+5 penalty points</strong> for every missed or misplaced atom when you submit.<br>
+          • <strong>Controls:</strong> Click border ports to fire rays. Left-click cells to place/remove atom guesses; Right-click to cycle <strong>× Empty</strong> / <strong>? Maybe</strong> notes (or switch tools below the board on a trackpad). After submitting, click any fired port or log row to see its exact laser path!
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sync / Save Modal -->
+<div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h2 id="syncModalTitle">💾 Offline Progress &amp; Laptop Sync</h2>
+      <button class="icon-btn" data-close="syncModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.5;">
+        Your progress is automatically saved in this browser. To carry your solved Puzzle Book &amp; best scores between your desktop and laptop, copy your save code or export a backup file. Importing <strong>merges</strong> your best scores safely.
+      </p>
+      <div class="tool-group">
+        <button id="btnCopyCode" class="primary">📋 Copy Save Code</button>
+        <button id="btnDownloadBackup">⬇ Download .json</button>
+        <button id="btnUploadBackup">⬆ Import .json</button>
+        <input id="fileImportInput" type="file" accept=".json,application/json" style="display:none">
+      </div>
+      <textarea id="syncCodeBox" class="sync-textarea" placeholder="Paste a save code from your other device here..."></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <button id="btnResetProgress" class="danger">Reset All Progress</button>
+        <button id="btnImportCode" class="primary">Merge Save Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // === EMBEDDED MATHEMATICALLY VERIFIED UNIQUE-SOLUTION PUZZLE BOOK ===
+  const PUZZLE_BOOK = [
+  {"id":1,"vol":1,"volName":"Apprentice","num":1,"size":6,"atoms":[[2,2],[3,3],[3,4]],"stats":{"detours":6,"reflects":0,"hits":6,"maxBends":1}},
+  {"id":2,"vol":1,"volName":"Apprentice","num":2,"size":6,"atoms":[[0,3],[1,2],[2,2]],"stats":{"detours":4,"reflects":2,"hits":6,"maxBends":1}},
+  {"id":3,"vol":1,"volName":"Apprentice","num":3,"size":6,"atoms":[[0,1],[3,2],[4,2]],"stats":{"detours":4,"reflects":2,"hits":10,"maxBends":1}},
+  {"id":4,"vol":1,"volName":"Apprentice","num":4,"size":6,"atoms":[[1,2],[2,5],[3,3]],"stats":{"detours":5,"reflects":2,"hits":8,"maxBends":1}},
+  {"id":5,"vol":1,"volName":"Apprentice","num":5,"size":6,"atoms":[[0,4],[1,3],[3,1]],"stats":{"detours":6,"reflects":2,"hits":8,"maxBends":1}},
+  {"id":6,"vol":1,"volName":"Apprentice","num":6,"size":6,"atoms":[[1,1],[2,3],[5,4]],"stats":{"detours":6,"reflects":2,"hits":10,"maxBends":1}},
+  {"id":7,"vol":1,"volName":"Apprentice","num":7,"size":6,"atoms":[[1,1],[2,1],[5,1]],"stats":{"detours":4,"reflects":2,"hits":8,"maxBends":2}},
+  {"id":8,"vol":1,"volName":"Apprentice","num":8,"size":6,"atoms":[[1,4],[3,3],[4,4]],"stats":{"detours":7,"reflects":0,"hits":6,"maxBends":2}},
+  {"id":9,"vol":1,"volName":"Apprentice","num":9,"size":6,"atoms":[[0,2],[2,4],[3,2]],"stats":{"detours":5,"reflects":2,"hits":8,"maxBends":2}},
+  {"id":10,"vol":1,"volName":"Apprentice","num":10,"size":6,"atoms":[[0,0],[2,4],[4,3]],"stats":{"detours":6,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":11,"vol":1,"volName":"Apprentice","num":11,"size":6,"atoms":[[1,2],[4,1],[5,2]],"stats":{"detours":5,"reflects":2,"hits":8,"maxBends":2}},
+  {"id":12,"vol":1,"volName":"Apprentice","num":12,"size":6,"atoms":[[0,1],[2,1],[4,3]],"stats":{"detours":4,"reflects":4,"hits":10,"maxBends":2}},
+  {"id":13,"vol":1,"volName":"Apprentice","num":13,"size":6,"atoms":[[1,2],[1,4],[3,0]],"stats":{"detours":4,"reflects":4,"hits":10,"maxBends":2}},
+  {"id":14,"vol":1,"volName":"Apprentice","num":14,"size":6,"atoms":[[1,1],[4,2],[4,5]],"stats":{"detours":6,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":15,"vol":1,"volName":"Apprentice","num":15,"size":6,"atoms":[[0,3],[4,1],[4,3]],"stats":{"detours":4,"reflects":4,"hits":8,"maxBends":3}},
+  {"id":16,"vol":2,"volName":"Classic","num":1,"size":8,"atoms":[[0,0],[1,4],[2,2],[6,1]],"stats":{"detours":5,"reflects":2,"hits":14,"maxBends":1}},
+  {"id":17,"vol":2,"volName":"Classic","num":2,"size":8,"atoms":[[5,1],[5,3],[6,1],[7,5]],"stats":{"detours":4,"reflects":3,"hits":11,"maxBends":2}},
+  {"id":18,"vol":2,"volName":"Classic","num":3,"size":8,"atoms":[[0,0],[3,4],[3,5],[6,6]],"stats":{"detours":7,"reflects":2,"hits":14,"maxBends":1}},
+  {"id":19,"vol":2,"volName":"Classic","num":4,"size":8,"atoms":[[2,5],[4,1],[5,0],[5,1]],"stats":{"detours":6,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":20,"vol":2,"volName":"Classic","num":5,"size":8,"atoms":[[3,4],[4,0],[5,1],[6,1]],"stats":{"detours":6,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":21,"vol":2,"volName":"Classic","num":6,"size":8,"atoms":[[0,7],[3,1],[4,4],[6,6]],"stats":{"detours":7,"reflects":2,"hits":16,"maxBends":1}},
+  {"id":22,"vol":2,"volName":"Classic","num":7,"size":8,"atoms":[[0,7],[1,4],[2,3],[3,4]],"stats":{"detours":5,"reflects":3,"hits":9,"maxBends":2}},
+  {"id":23,"vol":2,"volName":"Classic","num":8,"size":8,"atoms":[[0,6],[3,2],[4,2],[6,4]],"stats":{"detours":7,"reflects":2,"hits":14,"maxBends":2}},
+  {"id":24,"vol":2,"volName":"Classic","num":9,"size":8,"atoms":[[2,6],[3,4],[3,7],[4,3]],"stats":{"detours":7,"reflects":2,"hits":6,"maxBends":2}},
+  {"id":25,"vol":2,"volName":"Classic","num":10,"size":8,"atoms":[[2,0],[3,1],[4,1],[6,4]],"stats":{"detours":7,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":26,"vol":2,"volName":"Classic","num":11,"size":8,"atoms":[[1,0],[1,1],[4,3],[6,5]],"stats":{"detours":7,"reflects":2,"hits":14,"maxBends":2}},
+  {"id":27,"vol":2,"volName":"Classic","num":12,"size":8,"atoms":[[0,3],[1,6],[3,3],[3,5]],"stats":{"detours":5,"reflects":3,"hits":9,"maxBends":2}},
+  {"id":28,"vol":2,"volName":"Classic","num":13,"size":8,"atoms":[[0,2],[1,5],[6,2],[6,3]],"stats":{"detours":6,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":29,"vol":2,"volName":"Classic","num":14,"size":8,"atoms":[[0,7],[2,1],[2,6],[4,2]],"stats":{"detours":7,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":30,"vol":2,"volName":"Classic","num":15,"size":8,"atoms":[[2,7],[3,1],[3,3],[3,4]],"stats":{"detours":4,"reflects":4,"hits":12,"maxBends":2}},
+  {"id":31,"vol":2,"volName":"Classic","num":16,"size":8,"atoms":[[4,2],[5,1],[5,5],[6,7]],"stats":{"detours":7,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":32,"vol":2,"volName":"Classic","num":17,"size":8,"atoms":[[2,6],[3,5],[5,4],[7,0]],"stats":{"detours":8,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":33,"vol":2,"volName":"Classic","num":18,"size":8,"atoms":[[4,3],[4,6],[5,1],[7,7]],"stats":{"detours":6,"reflects":2,"hits":12,"maxBends":2}},
+  {"id":34,"vol":2,"volName":"Classic","num":19,"size":8,"atoms":[[0,7],[1,3],[3,5],[5,5]],"stats":{"detours":4,"reflects":4,"hits":14,"maxBends":2}},
+  {"id":35,"vol":2,"volName":"Classic","num":20,"size":8,"atoms":[[3,1],[3,3],[4,2],[6,6]],"stats":{"detours":9,"reflects":1,"hits":9,"maxBends":2}},
+  {"id":36,"vol":2,"volName":"Classic","num":21,"size":8,"atoms":[[0,3],[3,6],[4,1],[5,2]],"stats":{"detours":8,"reflects":2,"hits":12,"maxBends":2}},
+  {"id":37,"vol":2,"volName":"Classic","num":22,"size":8,"atoms":[[1,3],[3,6],[6,0],[6,1]],"stats":{"detours":8,"reflects":2,"hits":14,"maxBends":2}},
+  {"id":38,"vol":2,"volName":"Classic","num":23,"size":8,"atoms":[[2,4],[2,6],[5,5],[7,0]],"stats":{"detours":6,"reflects":3,"hits":13,"maxBends":2}},
+  {"id":39,"vol":2,"volName":"Classic","num":24,"size":8,"atoms":[[1,4],[2,3],[4,0],[5,5]],"stats":{"detours":7,"reflects":2,"hits":12,"maxBends":2}},
+  {"id":40,"vol":2,"volName":"Classic","num":25,"size":8,"atoms":[[1,0],[3,1],[3,6],[6,2]],"stats":{"detours":8,"reflects":2,"hits":12,"maxBends":2}},
+  {"id":41,"vol":2,"volName":"Classic","num":26,"size":8,"atoms":[[0,7],[2,3],[5,1],[6,2]],"stats":{"detours":8,"reflects":2,"hits":12,"maxBends":2}},
+  {"id":42,"vol":2,"volName":"Classic","num":27,"size":8,"atoms":[[0,1],[4,3],[5,1],[5,6]],"stats":{"detours":7,"reflects":2,"hits":12,"maxBends":2}},
+  {"id":43,"vol":2,"volName":"Classic","num":28,"size":8,"atoms":[[3,1],[6,2],[6,4],[7,1]],"stats":{"detours":5,"reflects":4,"hits":10,"maxBends":2}},
+  {"id":44,"vol":2,"volName":"Classic","num":29,"size":8,"atoms":[[0,5],[3,1],[3,3],[5,4]],"stats":{"detours":6,"reflects":4,"hits":12,"maxBends":2}},
+  {"id":45,"vol":2,"volName":"Classic","num":30,"size":8,"atoms":[[0,1],[2,5],[4,4],[6,3]],"stats":{"detours":8,"reflects":2,"hits":12,"maxBends":3}},
+  {"id":46,"vol":2,"volName":"Classic","num":31,"size":8,"atoms":[[0,2],[2,6],[5,1],[5,5]],"stats":{"detours":7,"reflects":2,"hits":14,"maxBends":2}},
+  {"id":47,"vol":2,"volName":"Classic","num":32,"size":8,"atoms":[[0,3],[1,4],[1,6],[5,1]],"stats":{"detours":7,"reflects":4,"hits":10,"maxBends":2}},
+  {"id":48,"vol":2,"volName":"Classic","num":33,"size":8,"atoms":[[1,2],[3,2],[4,4],[6,4]],"stats":{"detours":6,"reflects":4,"hits":10,"maxBends":2}},
+  {"id":49,"vol":2,"volName":"Classic","num":34,"size":8,"atoms":[[0,1],[2,6],[4,3],[6,5]],"stats":{"detours":7,"reflects":2,"hits":16,"maxBends":3}},
+  {"id":50,"vol":2,"volName":"Classic","num":35,"size":8,"atoms":[[0,4],[3,2],[3,5],[5,2]],"stats":{"detours":5,"reflects":4,"hits":12,"maxBends":3}},
+  {"id":51,"vol":3,"volName":"Master","num":1,"size":8,"atoms":[[0,2],[2,2],[2,4],[4,3],[5,1]],"stats":{"detours":6,"reflects":3,"hits":11,"maxBends":2}},
+  {"id":52,"vol":3,"volName":"Master","num":2,"size":8,"atoms":[[2,3],[5,2],[5,3],[5,4],[5,7]],"stats":{"detours":6,"reflects":2,"hits":12,"maxBends":2}},
+  {"id":53,"vol":3,"volName":"Master","num":3,"size":8,"atoms":[[2,3],[3,4],[5,4],[6,1],[6,2]],"stats":{"detours":7,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":54,"vol":3,"volName":"Master","num":4,"size":8,"atoms":[[2,1],[4,4],[5,7],[6,1],[6,2]],"stats":{"detours":6,"reflects":2,"hits":16,"maxBends":2}},
+  {"id":55,"vol":3,"volName":"Master","num":5,"size":8,"atoms":[[1,2],[2,4],[3,3],[3,7],[7,6]],"stats":{"detours":5,"reflects":4,"hits":14,"maxBends":2}},
+  {"id":56,"vol":3,"volName":"Master","num":6,"size":8,"atoms":[[3,5],[3,7],[4,3],[4,5],[6,2]],"stats":{"detours":6,"reflects":4,"hits":10,"maxBends":2}},
+  {"id":57,"vol":3,"volName":"Master","num":7,"size":8,"atoms":[[0,2],[3,2],[4,4],[6,5],[7,5]],"stats":{"detours":6,"reflects":4,"hits":12,"maxBends":2}},
+  {"id":58,"vol":3,"volName":"Master","num":8,"size":8,"atoms":[[2,1],[3,4],[5,0],[5,1],[6,0]],"stats":{"detours":6,"reflects":2,"hits":12,"maxBends":3}},
+  {"id":59,"vol":3,"volName":"Master","num":9,"size":8,"atoms":[[2,4],[3,0],[4,4],[5,1],[5,5]],"stats":{"detours":6,"reflects":3,"hits":11,"maxBends":2}},
+  {"id":60,"vol":3,"volName":"Master","num":10,"size":8,"atoms":[[2,6],[3,3],[5,4],[6,0],[7,3]],"stats":{"detours":5,"reflects":4,"hits":16,"maxBends":2}},
+  {"id":61,"vol":3,"volName":"Master","num":11,"size":8,"atoms":[[0,0],[1,1],[1,4],[2,2],[5,0]],"stats":{"detours":6,"reflects":4,"hits":10,"maxBends":2}},
+  {"id":62,"vol":3,"volName":"Master","num":12,"size":8,"atoms":[[4,5],[5,1],[5,3],[6,0],[7,3]],"stats":{"detours":4,"reflects":6,"hits":10,"maxBends":2}},
+  {"id":63,"vol":3,"volName":"Master","num":13,"size":8,"atoms":[[0,4],[1,5],[3,0],[5,2],[5,3]],"stats":{"detours":5,"reflects":4,"hits":14,"maxBends":3}},
+  {"id":64,"vol":3,"volName":"Master","num":14,"size":8,"atoms":[[0,0],[0,1],[3,2],[6,3],[6,6]],"stats":{"detours":7,"reflects":2,"hits":16,"maxBends":2}},
+  {"id":65,"vol":3,"volName":"Master","num":15,"size":8,"atoms":[[1,0],[1,3],[5,6],[5,7],[6,4]],"stats":{"detours":6,"reflects":4,"hits":14,"maxBends":2}},
+  {"id":66,"vol":3,"volName":"Master","num":16,"size":8,"atoms":[[0,2],[4,3],[5,0],[5,5],[6,6]],"stats":{"detours":6,"reflects":4,"hits":14,"maxBends":2}},
+  {"id":67,"vol":3,"volName":"Master","num":17,"size":8,"atoms":[[0,0],[3,2],[4,5],[5,1],[7,6]],"stats":{"detours":5,"reflects":4,"hits":18,"maxBends":2}},
+  {"id":68,"vol":3,"volName":"Master","num":18,"size":8,"atoms":[[0,3],[1,6],[2,2],[5,4],[6,1]],"stats":{"detours":8,"reflects":2,"hits":14,"maxBends":2}},
+  {"id":69,"vol":3,"volName":"Master","num":19,"size":8,"atoms":[[1,2],[1,7],[5,0],[6,5],[6,6]],"stats":{"detours":5,"reflects":4,"hits":16,"maxBends":2}},
+  {"id":70,"vol":3,"volName":"Master","num":20,"size":8,"atoms":[[0,4],[2,6],[5,2],[6,0],[6,4]],"stats":{"detours":7,"reflects":4,"hits":14,"maxBends":2}},
+  {"id":71,"vol":3,"volName":"Master","num":21,"size":8,"atoms":[[0,2],[2,6],[3,0],[5,5],[5,6]],"stats":{"detours":6,"reflects":4,"hits":14,"maxBends":2}},
+  {"id":72,"vol":3,"volName":"Master","num":22,"size":8,"atoms":[[0,1],[2,5],[3,1],[5,3],[6,2]],"stats":{"detours":7,"reflects":2,"hits":14,"maxBends":3}},
+  {"id":73,"vol":3,"volName":"Master","num":23,"size":8,"atoms":[[1,3],[3,3],[3,5],[7,1],[7,4]],"stats":{"detours":5,"reflects":5,"hits":13,"maxBends":3}},
+  {"id":74,"vol":3,"volName":"Master","num":24,"size":8,"atoms":[[0,1],[2,6],[4,2],[4,4],[6,1]],"stats":{"detours":6,"reflects":4,"hits":16,"maxBends":2}},
+  {"id":75,"vol":3,"volName":"Master","num":25,"size":8,"atoms":[[3,1],[3,3],[5,6],[7,4],[7,6]],"stats":{"detours":4,"reflects":6,"hits":14,"maxBends":2}},
+  {"id":76,"vol":3,"volName":"Master","num":26,"size":8,"atoms":[[0,7],[1,5],[4,1],[6,5],[7,5]],"stats":{"detours":6,"reflects":4,"hits":14,"maxBends":3}},
+  {"id":77,"vol":3,"volName":"Master","num":27,"size":8,"atoms":[[3,1],[3,5],[4,5],[4,7],[7,7]],"stats":{"detours":5,"reflects":5,"hits":11,"maxBends":3}},
+  {"id":78,"vol":3,"volName":"Master","num":28,"size":8,"atoms":[[0,7],[2,1],[5,6],[6,3],[7,6]],"stats":{"detours":5,"reflects":5,"hits":17,"maxBends":2}},
+  {"id":79,"vol":3,"volName":"Master","num":29,"size":8,"atoms":[[0,5],[0,7],[1,1],[3,5],[5,2]],"stats":{"detours":6,"reflects":4,"hits":14,"maxBends":3}},
+  {"id":80,"vol":3,"volName":"Master","num":30,"size":8,"atoms":[[1,0],[2,5],[3,7],[4,6],[6,3]],"stats":{"detours":7,"reflects":4,"hits":14,"maxBends":3}},
+  {"id":81,"vol":3,"volName":"Master","num":31,"size":8,"atoms":[[0,2],[0,7],[2,1],[5,4],[5,5]],"stats":{"detours":6,"reflects":4,"hits":14,"maxBends":4}},
+  {"id":82,"vol":3,"volName":"Master","num":32,"size":8,"atoms":[[1,4],[3,3],[3,7],[6,3],[7,1]],"stats":{"detours":8,"reflects":4,"hits":12,"maxBends":3}},
+  {"id":83,"vol":3,"volName":"Master","num":33,"size":8,"atoms":[[0,5],[2,1],[3,6],[4,5],[6,6]],"stats":{"detours":8,"reflects":2,"hits":12,"maxBends":4}},
+  {"id":84,"vol":3,"volName":"Master","num":34,"size":8,"atoms":[[0,3],[2,3],[4,3],[6,2],[6,6]],"stats":{"detours":6,"reflects":6,"hits":12,"maxBends":2}},
+  {"id":85,"vol":3,"volName":"Master","num":35,"size":8,"atoms":[[1,3],[1,7],[4,1],[4,5],[5,4]],"stats":{"detours":8,"reflects":2,"hits":12,"maxBends":6}},
+  {"id":86,"vol":4,"volName":"Grandmaster","num":1,"size":8,"atoms":[[0,2],[2,2],[2,3],[2,4],[4,1],[6,2]],"stats":{"detours":6,"reflects":3,"hits":13,"maxBends":2}},
+  {"id":87,"vol":4,"volName":"Grandmaster","num":2,"size":8,"atoms":[[1,5],[5,4],[5,5],[6,1],[6,2],[7,1]],"stats":{"detours":7,"reflects":2,"hits":12,"maxBends":2}},
+  {"id":88,"vol":4,"volName":"Grandmaster","num":3,"size":8,"atoms":[[1,3],[2,3],[4,0],[4,2],[5,3],[7,1]],"stats":{"detours":4,"reflects":5,"hits":13,"maxBends":2}},
+  {"id":89,"vol":4,"volName":"Grandmaster","num":4,"size":8,"atoms":[[1,1],[2,3],[3,5],[4,4],[4,6],[6,2]],"stats":{"detours":9,"reflects":1,"hits":13,"maxBends":2}},
+  {"id":90,"vol":4,"volName":"Grandmaster","num":5,"size":8,"atoms":[[0,7],[2,1],[3,1],[4,2],[6,6],[7,3]],"stats":{"detours":5,"reflects":4,"hits":18,"maxBends":2}},
+  {"id":91,"vol":4,"volName":"Grandmaster","num":6,"size":8,"atoms":[[0,3],[1,4],[2,5],[3,2],[6,1],[7,3]],"stats":{"detours":6,"reflects":4,"hits":14,"maxBends":2}},
+  {"id":92,"vol":4,"volName":"Grandmaster","num":7,"size":8,"atoms":[[0,2],[2,1],[2,6],[3,2],[3,3],[6,2]],"stats":{"detours":8,"reflects":2,"hits":14,"maxBends":2}},
+  {"id":93,"vol":4,"volName":"Grandmaster","num":8,"size":8,"atoms":[[2,1],[5,1],[6,0],[6,5],[6,6],[7,2]],"stats":{"detours":6,"reflects":4,"hits":14,"maxBends":2}},
+  {"id":94,"vol":4,"volName":"Grandmaster","num":9,"size":8,"atoms":[[2,6],[3,2],[3,4],[4,5],[6,2],[6,5]],"stats":{"detours":8,"reflects":2,"hits":10,"maxBends":2}},
+  {"id":95,"vol":4,"volName":"Grandmaster","num":10,"size":8,"atoms":[[2,2],[2,3],[2,6],[3,0],[4,0],[4,6]],"stats":{"detours":5,"reflects":4,"hits":12,"maxBends":3}},
+  {"id":96,"vol":4,"volName":"Grandmaster","num":11,"size":8,"atoms":[[0,4],[1,5],[3,5],[5,5],[6,6],[7,6]],"stats":{"detours":4,"reflects":8,"hits":10,"maxBends":2}},
+  {"id":97,"vol":4,"volName":"Grandmaster","num":12,"size":8,"atoms":[[1,2],[2,1],[2,4],[2,7],[3,6],[7,6]],"stats":{"detours":8,"reflects":4,"hits":10,"maxBends":2}},
+  {"id":98,"vol":4,"volName":"Grandmaster","num":13,"size":8,"atoms":[[0,1],[2,6],[3,1],[4,3],[5,1],[7,7]],"stats":{"detours":5,"reflects":5,"hits":17,"maxBends":3}},
+  {"id":99,"vol":4,"volName":"Grandmaster","num":14,"size":8,"atoms":[[1,4],[2,5],[4,2],[6,3],[7,0],[7,4]],"stats":{"detours":6,"reflects":4,"hits":14,"maxBends":4}},
+  {"id":100,"vol":4,"volName":"Grandmaster","num":15,"size":8,"atoms":[[1,2],[1,5],[4,2],[4,7],[5,4],[6,7]],"stats":{"detours":7,"reflects":3,"hits":13,"maxBends":5}}
+];
+
+  const HIT = -1;
+  const REFLECT = -2;
+  const STORAGE_KEY = 'blackbox_offline_save_v1';
+  const DETOUR_COLORS = [
+    '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#60a5fa',
+    '#2dd4bf', '#fb923c', '#c084fc', '#a3e635', '#f87171',
+    '#22d3ee', '#e879f9', '#4ade80', '#facc15', '#818cf8', '#fb7185'
+  ];
+
+  // === RAY PHYSICS ENGINE (Exact match to verified C# solver) ===
+  function portStart(N, p) {
+    if (p < N) return { r: -1, c: p, dr: 1, dc: 0 };
+    if (p < 2 * N) return { r: p - N, c: N, dr: 0, dc: -1 };
+    if (p < 3 * N) return { r: N, c: N - 1 - (p - 2 * N), dr: -1, dc: 0 };
+    return { r: N - 1 - (p - 3 * N), c: -1, dr: 0, dc: 1 };
+  }
+
+  function exitCoordToPort(N, r, c) {
+    if (r === -1) return c;
+    if (c === N) return N + r;
+    if (r === N) return 2 * N + (N - 1 - c);
+    if (c === -1) return 3 * N + (N - 1 - r);
+    throw new Error('Invalid exit coord');
+  }
+
+  function portBorderPoint(N, p) {
+    if (p < N) return { x: p + 0.5, y: 0 };
+    if (p < 2 * N) return { x: N, y: (p - N) + 0.5 };
+    if (p < 3 * N) return { x: (N - 1 - (p - 2 * N)) + 0.5, y: N };
+    return { x: 0, y: (N - 1 - (p - 3 * N)) + 0.5 };
+  }
+
+  function hasAtomSet(atomSet, N, r, c) {
+    if (r < 0 || r >= N || c < 0 || c >= N) return false;
+    return atomSet.has(r * N + c);
+  }
+
+  // Returns { result: HIT | REFLECT | exitPort, points: [{x,y}...], hitCell: {r,c}|null, edgeReflect: bool }
+  function traceRayWithPath(atomSet, N, p) {
+    let { r, c, dr, dc } = portStart(N, p);
+    const startPt = portBorderPoint(N, p);
+    const points = [startPt];
+
+    const fr0 = r + dr, fc0 = c + dc;
+    if (hasAtomSet(atomSet, N, fr0, fc0)) {
+      points.push({ x: fc0 + 0.5, y: fr0 + 0.5 });
+      return { result: HIT, points, hitCell: { r: fr0, c: fc0 }, edgeReflect: false };
+    }
+    const fl0 = hasAtomSet(atomSet, N, fr0 - dc, fc0 + dr);
+    const frt0 = hasAtomSet(atomSet, N, fr0 + dc, fc0 - dr);
+    if (fl0 || frt0) {
+      // Edge reflection visual loop just inside border
+      const perpX = -dr, perpY = dc;
+      points.push({ x: startPt.x + dc * 0.22 - perpX * 0.09, y: startPt.y + dr * 0.22 - perpY * 0.09 });
+      points.push({ x: startPt.x + dc * 0.22 + perpX * 0.09, y: startPt.y + dr * 0.22 + perpY * 0.09 });
+      points.push({ x: startPt.x + perpX * 0.11, y: startPt.y + perpY * 0.11 });
+      return { result: REFLECT, points, hitCell: null, edgeReflect: true };
+    }
+
+    r = fr0; c = fc0;
+    let reversed = false;
+    let steps = 0;
+    const maxSteps = 8 * N * N + 32;
+
+    while (r >= 0 && r < N && c >= 0 && c < N) {
+      if (++steps > maxSteps) break;
+      const off = reversed ? 0.11 : 0;
+      const perpX = -dr * off, perpY = dc * off;
+      points.push({ x: c + 0.5 + perpX, y: r + 0.5 + perpY });
+
+      const fr = r + dr, fc = c + dc;
+      if (hasAtomSet(atomSet, N, fr, fc)) {
+        points.push({ x: fc + 0.5, y: fr + 0.5 });
+        return { result: HIT, points, hitCell: { r: fr, c: fc }, edgeReflect: false };
+      }
+      const leftAtom = hasAtomSet(atomSet, N, fr - dc, fc + dr);
+      const rightAtom = hasAtomSet(atomSet, N, fr + dc, fc - dr);
+      if (leftAtom && rightAtom) {
+        // 180-degree double deflection visual U-turn
+        points.push({ x: c + 0.5 + dc * 0.25, y: r + 0.5 + dr * 0.25 });
+        dr = -dr; dc = -dc;
+        reversed = true;
+        const nPerpX = -dr * 0.11, nPerpY = dc * 0.11;
+        points.push({ x: c + 0.5 + nPerpX, y: r + 0.5 + nPerpY });
+      } else if (leftAtom) {
+        const ndr = dc, ndc = -dr;
+        dr = ndr; dc = ndc;
+      } else if (rightAtom) {
+        const ndr = -dc, ndc = dr;
+        dr = ndr; dc = ndc;
+      }
+      r += dr; c += dc;
+    }
+
+    const exitPort = exitCoordToPort(N, r, c);
+    const endPt = portBorderPoint(N, exitPort);
+    if (reversed) {
+      const nPerpX = -dr * 0.11, nPerpY = dc * 0.11;
+      points.push({ x: endPt.x + nPerpX, y: endPt.y + nPerpY });
+    } else {
+      points.push(endPt);
+    }
+    return { result: exitPort === p ? REFLECT : exitPort, points, hitCell: null, edgeReflect: false };
+  }
+
+  // === FAST IN-BROWSER BITMASK UNIQUENESS VERIFIER (for Endless Mode) ===
+  function hasBit64(lo, hi, idx) {
+    return idx < 32 ? ((lo >>> idx) & 1) !== 0 : ((hi >>> (idx - 32)) & 1) !== 0;
+  }
+
+  function traceFast64(lo, hi, N, p) {
+    let r, c, dr, dc;
+    if (p < N) { r = -1; c = p; dr = 1; dc = 0; }
+    else if (p < 2 * N) { r = p - N; c = N; dr = 0; dc = -1; }
+    else if (p < 3 * N) { r = N; c = N - 1 - (p - 2 * N); dr = -1; dc = 0; }
+    else { r = N - 1 - (p - 3 * N); c = -1; dr = 0; dc = 1; }
+
+    let fr = r + dr, fc = c + dc;
+    if (hasBit64(lo, hi, fr * N + fc)) return HIT;
+    let flr = fr - dc, flc = fc + dr;
+    if (flr >= 0 && flr < N && flc >= 0 && flc < N && hasBit64(lo, hi, flr * N + flc)) return REFLECT;
+    let frr = fr + dc, frc = fc - dr;
+    if (frr >= 0 && frr < N && frc >= 0 && frc < N && hasBit64(lo, hi, frr * N + frc)) return REFLECT;
+
+    r = fr; c = fc;
+    while (r >= 0 && r < N && c >= 0 && c < N) {
+      fr = r + dr; fc = c + dc;
+      if (fr >= 0 && fr < N && fc >= 0 && fc < N && hasBit64(lo, hi, fr * N + fc)) return HIT;
+      flr = fr - dc; flc = fc + dr;
+      const leftA = flr >= 0 && flr < N && flc >= 0 && flc < N && hasBit64(lo, hi, flr * N + flc);
+      frr = fr + dc; frc = fc - dr;
+      const rightA = frr >= 0 && frr < N && frc >= 0 && frc < N && hasBit64(lo, hi, frr * N + frc);
+      if (leftA && rightA) return REFLECT;
+      if (leftA) { const t = dr; dr = dc; dc = -t; }
+      else if (rightA) { const t = dr; dr = -dc; dc = t; }
+      r += dr; c += dc;
+    }
+    const ep = r === -1 ? c : (c === N ? N + r : (r === N ? 3 * N - 1 - c : 4 * N - 1 - r));
+    return ep === p ? REFLECT : ep;
+  }
+
+  function isUniqueAndObservableJS(atoms, N) {
+    const K = atoms.length;
+    const P = 4 * N;
+    let lo = 0, hi = 0;
+    for (const [r, c] of atoms) {
+      const idx = r * N + c;
+      if (idx < 32) lo |= (1 << idx); else hi |= (1 << (idx - 32));
+    }
+    const sig = new Int32Array(P);
+    let detours = 0, reflects = 0;
+    for (let p = 0; p < P; p++) {
+      const res = traceFast64(lo, hi, N, p);
+      sig[p] = res;
+      if (res === REFLECT) reflects++;
+      else if (res > p) {
+        // check if non-straight
+        const opp = (p < N) ? (3 * N - 1 - p) : (p < 2 * N) ? (4 * N - 1 - (p - N)) : -99;
+        if (res !== opp) detours++;
+      }
+    }
+    if (detours < (N === 6 ? 2 : 3)) return false;
+    if (K >= 4 && reflects < 1) return false;
+
+    // Observability check: removing any atom must change the signature
+    for (const [r, c] of atoms) {
+      const idx = r * N + c;
+      const slo = idx < 32 ? (lo ^ (1 << idx)) : lo;
+      const shi = idx < 32 ? hi : (hi ^ (1 << (idx - 32)));
+      let same = true;
+      for (let p = 0; p < P; p++) {
+        if (traceFast64(slo, shi, N, p) !== sig[p]) { same = false; break; }
+      }
+      if (same) return false;
+    }
+
+    // Forbidden entry cells
+    let fLo = 0, fHi = 0;
+    const setForb = (idx) => { if (idx < 32) fLo |= (1 << idx); else fHi |= (1 << (idx - 32)); };
+    for (let p = 0; p < P; p++) {
+      const { r, c, dr, dc } = portStart(N, p);
+      const fr = r + dr, fc = c + dc;
+      if (sig[p] !== HIT) setForb(fr * N + fc);
+      if (sig[p] >= 0) {
+        const flr = fr - dc, flc = fc + dr;
+        if (flr >= 0 && flr < N && flc >= 0 && flc < N) setForb(flr * N + flc);
+        const frr = fr + dc, frc = fc - dr;
+        if (frr >= 0 && frr < N && frc >= 0 && frc < N) setForb(frr * N + frc);
+      }
+    }
+
+    const allowed = [];
+    for (let idx = 0; idx < N * N; idx++) {
+      if (!hasBit64(fLo, fHi, idx)) allowed.push(idx);
+    }
+
+    const ports = [];
+    for (let p = 0; p < P; p++) if (sig[p] === HIT) ports.push(p);
+    for (let p = 0; p < P; p++) if (sig[p] === REFLECT) ports.push(p);
+    for (let p = 0; p < P; p++) if (sig[p] >= 0 && sig[p] > p) ports.push(p);
+    for (let p = 0; p < P; p++) if (sig[p] >= 0 && sig[p] < p) ports.push(p);
+    const exp = ports.map(p => sig[p]);
+
+    const aLo = allowed.map(idx => idx < 32 ? (1 << idx) : 0);
+    const aHi = allowed.map(idx => idx < 32 ? 0 : (1 << (idx - 32)));
+    const M = allowed.length;
+
+    const matches = (mlo, mhi) => {
+      for (let i = 0; i < P; i++) {
+        if (traceFast64(mlo, mhi, N, ports[i]) !== exp[i]) return false;
+      }
+      return true;
+    };
+
+    let found = 0;
+    if (K === 3) {
+      for (let a = 0; a < M - 2 && found < 2; a++)
+        for (let b = a + 1; b < M - 1 && found < 2; b++)
+          for (let c = b + 1; c < M && found < 2; c++)
+            if (matches(aLo[a]|aLo[b]|aLo[c], aHi[a]|aHi[b]|aHi[c])) found++;
+    } else if (K === 4) {
+      for (let a = 0; a < M - 3 && found < 2; a++) {
+        const l1 = aLo[a], h1 = aHi[a];
+        for (let b = a + 1; b < M - 2 && found < 2; b++) {
+          const l2 = l1|aLo[b], h2 = h1|aHi[b];
+          for (let c = b + 1; c < M - 1 && found < 2; c++) {
+            const l3 = l2|aLo[c], h3 = h2|aHi[c];
+            for (let d = c + 1; d < M && found < 2; d++)
+              if (matches(l3|aLo[d], h3|aHi[d])) found++;
+          }
+        }
+      }
+    } else if (K === 5) {
+      for (let a = 0; a < M - 4 && found < 2; a++) {
+        const l1 = aLo[a], h1 = aHi[a];
+        for (let b = a + 1; b < M - 3 && found < 2; b++) {
+          const l2 = l1|aLo[b], h2 = h1|aHi[b];
+          for (let c = b + 1; c < M - 2 && found < 2; c++) {
+            const l3 = l2|aLo[c], h3 = h2|aHi[c];
+            for (let d = c + 1; d < M - 1 && found < 2; d++) {
+              const l4 = l3|aLo[d], h4 = h3|aHi[d];
+              for (let e = d + 1; e < M && found < 2; e++)
+                if (matches(l4|aLo[e], h4|aHi[e])) found++;
+            }
+          }
+        }
+      }
+    }
+    return found === 1;
+  }
+
+  function generateUniquePuzzleJS(N, K) {
+    const t0 = performance.now();
+    for (let tries = 0; tries < 800; tries++) {
+      const picked = new Set();
+      while (picked.size < K) picked.add(Math.floor(Math.random() * N * N));
+      const atoms = [...picked].sort((a, b) => a - b).map(idx => [Math.floor(idx / N), idx % N]);
+      let edgeCount = 0;
+      for (const [r, c] of atoms) if (r === 0 || r === N - 1 || c === 0 || c === N - 1) edgeCount++;
+      if (edgeCount > (K >= 5 ? 2 : 1)) continue;
+      if (isUniqueAndObservableJS(atoms, N)) {
+        const ms = Math.max(1, Math.round(performance.now() - t0));
+        return {
+          id: null,
+          vol: 0,
+          volName: 'Endless',
+          num: Math.floor(1000 + Math.random() * 9000),
+          size: N,
+          atoms,
+          verifiedMs: ms
+        };
+      }
+    }
+    return null;
+  }
+
+  // === PERSISTENT SAVE STATE ===
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          theme: parsed.theme || 'dark',
+          currentBookId: parsed.currentBookId || 16, // Default start on Classic #1 (8x8, 4 atoms)!
+          records: parsed.records || {}, // { [puzzleId]: { bestScore, perfect } }
+          activeGame: parsed.activeGame || null
+        };
+      }
+    } catch (_) {}
+    return { theme: 'dark', currentBookId: 16, records: {}, activeGame: null };
+  }
+
+  let saveData = loadSave();
+
+  function persistSave() {
+    try {
+      saveData.activeGame = state.puzzle ? {
+        puzzle: state.puzzle,
+        firedPorts: state.firedOrder.map(e => e.port),
+        guesses: [...state.guesses],
+        notes: Object.fromEntries(state.notes),
+        submitted: state.submitted,
+        gaveUp: state.gaveUp
+      } : null;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+    } catch (_) {}
+  }
+
+  // === APPLICATION STATE ===
+  const state = {
+    puzzle: null,
+    atomSet: new Set(),
+    firedOrder: [],       // array of { port, result, detourNum, color, cost, pathInfo }
+    portState: new Map(), // port -> entry
+    detourCounter: 0,
+    guesses: new Set(),   // cell idx
+    notes: new Map(),     // cell idx -> 'x' | 'q'
+    tool: 'atom',         // 'atom' | 'empty' | 'maybe'
+    showHalo: false,
+    submitted: false,
+    gaveUp: false,
+    hoverPorts: new Set(),
+    selectedRayIdx: null,
+    showAllRays: false,
+    activeBookVol: 2
+  };
+
+  // === DOM REFS ===
+  const $ = (id) => document.getElementById(id);
+  const boardMatrix = $('boardMatrix');
+  const logList = $('logList');
+  const resultBanner = $('resultBanner');
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    $('btnTheme').textContent = theme === 'dark' ? '☀️' : '🌙';
+    saveData.theme = theme;
+    persistSave();
+  }
+
+  // === LOAD PUZZLE ===
+  function loadPuzzle(puzzle, restore) {
+    state.puzzle = puzzle;
+    state.atomSet = new Set(puzzle.atoms.map(([r, c]) => r * puzzle.size + c));
+    state.firedOrder = [];
+    state.portState = new Map();
+    state.detourCounter = 0;
+    state.guesses = new Set();
+    state.notes = new Map();
+    state.submitted = false;
+    state.gaveUp = false;
+    state.hoverPorts = new Set();
+    state.selectedRayIdx = null;
+    state.showAllRays = false;
+
+    if (puzzle.id) {
+      saveData.currentBookId = puzzle.id;
+      state.activeBookVol = puzzle.vol;
+    }
+
+    if (restore) {
+      for (const p of (restore.firedPorts || [])) {
+        firePort(typeof p === 'number' ? p : p.port, true);
+      }
+      for (const idx of (restore.guesses || [])) state.guesses.add(idx);
+      for (const [k, v] of Object.entries(restore.notes || {})) state.notes.set(Number(k), v);
+      state.submitted = !!restore.submitted;
+      state.gaveUp = !!restore.gaveUp;
+      if (state.submitted) state.showAllRays = true;
+    }
+
+    $('portInput').max = 4 * puzzle.size;
+    $('portInput').placeholder = `Fire port # (1–${4 * puzzle.size})...`;
+    renderAll();
+    persistSave();
+  }
+
+  function firePort(p, silent) {
+    const N = state.puzzle.size;
+    const P = 4 * N;
+    if (p < 0 || p >= P) return;
+    if (state.portState.has(p)) {
+      if (state.submitted) {
+        // Post-game: clicking a fired port focuses its ray path!
+        const entry = state.portState.get(p);
+        const idx = state.firedOrder.indexOf(entry);
+        state.showAllRays = false;
+        state.selectedRayIdx = (state.selectedRayIdx === idx) ? null : idx;
+        renderRaysSVG();
+        renderLog();
+        return;
+      }
+      if (!silent) showToast(`Port ${p + 1} was already probed.`);
+      return;
+    }
+    if (state.submitted && !silent) {
+      // Allow post-game probing for curiosity without changing score
+      const pathInfo = traceRayWithPath(state.atomSet, N, p);
+      state.showAllRays = false;
+      renderSinglePostProbe(p, pathInfo);
+      return;
+    }
+
+    const pathInfo = traceRayWithPath(state.atomSet, N, p);
+    let detourNum = null;
+    let color = null;
+    let cost = 1;
+    if (pathInfo.result >= 0) {
+      state.detourCounter++;
+      detourNum = state.detourCounter;
+      color = DETOUR_COLORS[(detourNum - 1) % DETOUR_COLORS.length];
+      cost = 2;
+    }
+    const entry = {
+      port: p,
+      result: pathInfo.result,
+      detourNum,
+      color,
+      cost,
+      pathInfo
+    };
+    state.firedOrder.push(entry);
+    state.portState.set(p, entry);
+    if (pathInfo.result >= 0) {
+      state.portState.set(pathInfo.result, entry);
+    }
+
+    if (!silent) {
+      renderAll();
+      persistSave();
+      // Auto-scroll log to bottom
+      logList.scrollTop = logList.scrollHeight;
+    }
+  }
+
+  function computeRayScore() {
+    let s = 0;
+    for (const e of state.firedOrder) s += e.cost;
+    return s;
+  }
+
+  function computeWrongCount() {
+    let correct = 0;
+    for (const idx of state.guesses) {
+      if (state.atomSet.has(idx)) correct++;
+    }
+    const missed = state.atomSet.size - correct;
+    const falsePos = state.guesses.size - correct;
+    return { correct, missed, falsePos, penaltyAtoms: Math.max(missed, falsePos) };
+  }
+
+  function submitSolution(giveUp) {
+    if (state.submitted) return;
+    const K = state.puzzle.atoms.length;
+    if (!giveUp && state.guesses.size !== K) {
+      showToast(`Place exactly ${K} atom guesses first (${state.guesses.size}/${K} placed).`);
+      return;
+    }
+    state.submitted = true;
+    state.gaveUp = !!giveUp;
+    state.showAllRays = true;
+    state.selectedRayIdx = null;
+
+    if (!giveUp) {
+      const { missed, falsePos } = computeWrongCount();
+      const wrong = missed + falsePos === 0 ? 0 : Math.max(missed, falsePos);
+      // Classic rule: 5 penalty points per missed/incorrectly placed atom
+      const totalScore = computeRayScore() + wrong * 5;
+      const isPerfect = missed === 0 && falsePos === 0;
+      if (state.puzzle.id) {
+        const prev = saveData.records[state.puzzle.id];
+        if (!prev || (isPerfect && !prev.perfect) || (isPerfect === prev.perfect && totalScore < prev.bestScore)) {
+          saveData.records[state.puzzle.id] = { bestScore: totalScore, perfect: isPerfect };
+        }
+      }
+    }
+    renderAll();
+    persistSave();
+  }
+
+  // === RENDERING ===
+  function renderAll() {
+    renderHeader();
+    renderBoard();
+    renderTelemetry();
+    renderLog();
+    renderResultBanner();
+    updateBookBadge();
+  }
+
+  function renderHeader() {
+    const p = state.puzzle;
+    const K = p.atoms.length;
+    $('puzzleTitle').textContent = p.id ? `${p.volName} #${p.num}` : `Endless #${p.num}`;
+    $('puzzleSpecPill').textContent = `${p.size}×${p.size} · ${K} Atoms`;
+    $('puzzleVerifyPill').textContent = p.verifiedMs ? `Verified Unique (${p.verifiedMs}ms)` : `Book #${p.id} · Verified Unique`;
+
+    const rec = p.id ? saveData.records[p.id] : null;
+    if (rec) {
+      $('puzzleBestMeta').textContent = rec.perfect
+        ? `★ Perfect · Best Score: ${rec.bestScore}`
+        : `Solved · Best Score: ${rec.bestScore}`;
+    } else {
+      $('puzzleBestMeta').textContent = p.id ? 'Not yet solved' : 'Custom generated puzzle';
+    }
+
+    // Prev/Next buttons
+    $('btnPrev').disabled = !p.id || p.id <= 1;
+    $('btnNext').disabled = !p.id || p.id >= PUZZLE_BOOK.length;
+    $('btnBannerNext').style.display = (p.id && p.id < PUZZLE_BOOK.length) ? 'inline-flex' : 'none';
+    $('btnSubmit').disabled = state.submitted;
+    $('btnGiveUp').disabled = state.submitted;
+  }
+
+  function buildPortButton(p) {
+    const btn = document.createElement('button');
+    btn.className = 'port-btn';
+    btn.dataset.port = p;
+    const entry = state.portState.get(p);
+    const numStr = String(p + 1);
+
+    if (!entry) {
+      btn.classList.add('unfired');
+      btn.innerHTML = `<span class="p-num">${numStr}</span>`;
+      btn.title = `Fire ray into Port ${numStr}`;
+    } else if (entry.result === HIT) {
+      btn.classList.add('hit');
+      btn.innerHTML = `<span class="p-num">${numStr}</span><span class="p-res">H</span>`;
+      btn.title = `Port ${numStr}: HIT (absorbed)`;
+    } else if (entry.result === REFLECT) {
+      btn.classList.add('reflect');
+      btn.innerHTML = `<span class="p-num">${numStr}</span><span class="p-res">R</span>`;
+      btn.title = `Port ${numStr}: REFLECTED`;
+    } else {
+      btn.classList.add('detour');
+      btn.style.borderColor = entry.color;
+      btn.style.color = entry.color;
+      btn.style.background = `${entry.color}1e`;
+      btn.innerHTML = `<span class="p-num">${numStr}</span><span class="p-res">${entry.detourNum}</span>`;
+      const other = (entry.port === p ? entry.result : entry.port) + 1;
+      btn.title = `Port ${numStr} ↔ Port ${other} (Detour #${entry.detourNum})`;
+    }
+
+    if (state.hoverPorts.has(p)) btn.classList.add('highlighted');
+
+    btn.addEventListener('click', () => firePort(p, false));
+    btn.addEventListener('mouseenter', () => setHoverForPort(p));
+    btn.addEventListener('mouseleave', clearHover);
+    return btn;
+  }
+
+  function setHoverForPort(p) {
+    state.hoverPorts.clear();
+    const entry = state.portState.get(p);
+    if (entry) {
+      state.hoverPorts.add(entry.port);
+      if (entry.result >= 0) state.hoverPorts.add(entry.result);
+    } else {
+      state.hoverPorts.add(p);
+    }
+    syncPortHighlights();
+  }
+
+  function clearHover() {
+    state.hoverPorts.clear();
+    syncPortHighlights();
+  }
+
+  function syncPortHighlights() {
+    boardMatrix.querySelectorAll('.port-btn').forEach(btn => {
+      const p = Number(btn.dataset.port);
+      btn.classList.toggle('highlighted', state.hoverPorts.has(p));
+    });
+  }
+
+  function computeHaloSet() {
+    const halo = new Set();
+    if (!state.showHalo) return halo;
+    const N = state.puzzle.size;
+    for (const idx of state.guesses) {
+      const r = Math.floor(idx / N), c = idx % N;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N) halo.add(nr * N + nc);
+        }
+      }
+    }
+    return halo;
+  }
+
+  function handleCellInteraction(idx, mode) {
+    if (state.submitted) return;
+    if (mode === 'atom') {
+      if (state.guesses.has(idx)) {
+        state.guesses.delete(idx);
+      } else {
+        state.guesses.add(idx);
+        state.notes.delete(idx);
+      }
+    } else if (mode === 'empty') {
+      state.guesses.delete(idx);
+      state.notes.set(idx, state.notes.get(idx) === 'x' ? null : 'x');
+      if (!state.notes.get(idx)) state.notes.delete(idx);
+    } else if (mode === 'maybe') {
+      state.guesses.delete(idx);
+      state.notes.set(idx, state.notes.get(idx) === 'q' ? null : 'q');
+      if (!state.notes.get(idx)) state.notes.delete(idx);
+    } else if (mode === 'cycle-note') {
+      state.guesses.delete(idx);
+      const cur = state.notes.get(idx);
+      if (!cur) state.notes.set(idx, 'x');
+      else if (cur === 'x') state.notes.set(idx, 'q');
+      else state.notes.delete(idx);
+    }
+    renderBoard();
+    renderTelemetry();
+    persistSave();
+  }
+
+  function renderBoard() {
+    const N = state.puzzle.size;
+    boardMatrix.innerHTML = '';
+    boardMatrix.style.gridTemplateColumns = `44px repeat(${N}, 1fr) 44px`;
+    boardMatrix.style.gridTemplateRows = `44px repeat(${N}, 1fr) 44px`;
+
+    // Row 0: Corner + Top Ports (0..N-1) + Corner
+    boardMatrix.appendChild(makeCorner('NW'));
+    for (let c = 0; c < N; c++) boardMatrix.appendChild(buildPortButton(c));
+    boardMatrix.appendChild(makeCorner('NE'));
+
+    // Middle rows: Left port, Inner Box (spans NxN), Right port
+    // Left ports are top-to-bottom: 4N-1 down to 3N
+    // Right ports are top-to-bottom: N up to 2N-1
+    const innerWrap = document.createElement('div');
+    innerWrap.className = 'inner-box-wrap';
+    innerWrap.style.gridColumn = `2 / span ${N}`;
+    innerWrap.style.gridRow = `2 / span ${N}`;
+
+    const innerGrid = document.createElement('div');
+    innerGrid.className = 'inner-grid';
+    innerGrid.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+    innerGrid.style.gridTemplateRows = `repeat(${N}, 1fr)`;
+
+    const haloSet = computeHaloSet();
+    const cols = 'ABCDEFGH';
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const idx = r * N + c;
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        if (haloSet.has(idx) && !state.submitted) cell.classList.add('halo-highlight');
+
+        const coord = document.createElement('span');
+        coord.className = 'coord-hint';
+        coord.textContent = `${cols[c]}${r + 1}`;
+        cell.appendChild(coord);
+
+        if (state.submitted) {
+          const isTrue = state.atomSet.has(idx);
+          const isGuess = state.guesses.has(idx);
+          if (isTrue && isGuess) {
+            const el = document.createElement('div');
+            el.className = 'atom-correct';
+            el.textContent = '✓';
+            el.title = 'Correctly found atom!';
+            cell.appendChild(el);
+          } else if (isTrue && !isGuess) {
+            const el = document.createElement('div');
+            el.className = 'atom-missed';
+            el.title = 'Missed atom';
+            cell.appendChild(el);
+          } else if (!isTrue && isGuess) {
+            const el = document.createElement('div');
+            el.className = 'atom-wrong';
+            el.textContent = '✕';
+            el.title = 'Wrong guess';
+            cell.appendChild(el);
+          }
+        } else {
+          if (state.guesses.has(idx)) {
+            const el = document.createElement('div');
+            el.className = 'atom-guess';
+            cell.appendChild(el);
+          } else if (state.notes.get(idx) === 'x') {
+            const el = document.createElement('span');
+            el.className = 'note-x';
+            el.textContent = '×';
+            cell.appendChild(el);
+          } else if (state.notes.get(idx) === 'q') {
+            const el = document.createElement('span');
+            el.className = 'note-q';
+            el.textContent = '?';
+            cell.appendChild(el);
+          }
+        }
+
+        cell.addEventListener('click', (e) => {
+          if (e.shiftKey) handleCellInteraction(idx, 'maybe');
+          else handleCellInteraction(idx, state.tool);
+        });
+        cell.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          handleCellInteraction(idx, 'cycle-note');
+        });
+        innerGrid.appendChild(cell);
+      }
+    }
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'raySvg';
+    svg.setAttribute('class', 'ray-svg');
+    svg.setAttribute('viewBox', `0 0 ${N} ${N}`);
+    innerWrap.appendChild(innerGrid);
+    innerWrap.appendChild(svg);
+
+    for (let r = 0; r < N; r++) {
+      const leftPort = buildPortButton(4 * N - 1 - r);
+      leftPort.style.gridColumn = '1';
+      leftPort.style.gridRow = String(r + 2);
+      boardMatrix.appendChild(leftPort);
+
+      const rightPort = buildPortButton(N + r);
+      rightPort.style.gridColumn = String(N + 2);
+      rightPort.style.gridRow = String(r + 2);
+      boardMatrix.appendChild(rightPort);
+    }
+    boardMatrix.appendChild(innerWrap);
+
+    // Bottom row: Corner + Bottom ports left-to-right (3N-1 down to 2N) + Corner
+    const sw = makeCorner('SW'); sw.style.gridColumn = '1'; sw.style.gridRow = String(N + 2);
+    boardMatrix.appendChild(sw);
+    for (let c = 0; c < N; c++) {
+      const bp = buildPortButton(3 * N - 1 - c);
+      bp.style.gridColumn = String(c + 2);
+      bp.style.gridRow = String(N + 2);
+      boardMatrix.appendChild(bp);
+    }
+    const se = makeCorner('SE'); se.style.gridColumn = String(N + 2); se.style.gridRow = String(N + 2);
+    boardMatrix.appendChild(se);
+
+    renderRaysSVG();
+  }
+
+  function makeCorner(label) {
+    const d = document.createElement('div');
+    d.className = 'corner-spacer';
+    d.textContent = label;
+    return d;
+  }
+
+  function drawPathIntoSvg(svg, entry, animate) {
+    const { pathInfo, result, color } = entry;
+    const stroke = result === HIT ? '#ef5b5b' : result === REFLECT ? '#a78bfa' : color;
+    const pts = pathInfo.points.map(pt => `${pt.x.toFixed(3)},${pt.y.toFixed(3)}`).join(' ');
+
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    poly.setAttribute('points', pts);
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', stroke);
+    poly.setAttribute('stroke-width', '0.11');
+    poly.setAttribute('stroke-linecap', 'round');
+    poly.setAttribute('stroke-linejoin', 'round');
+    poly.setAttribute('opacity', state.showAllRays ? '0.82' : '0.98');
+    if (animate) poly.setAttribute('class', 'ray-path-anim');
+    svg.appendChild(poly);
+
+    // Hit burst marker
+    if (result === HIT && pathInfo.hitCell) {
+      const cx = pathInfo.hitCell.c + 0.5;
+      const cy = pathInfo.hitCell.r + 0.5;
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('cx', cx);
+      ring.setAttribute('cy', cy);
+      ring.setAttribute('r', '0.24');
+      ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', '#ef5b5b');
+      ring.setAttribute('stroke-width', '0.07');
+      svg.appendChild(ring);
+    }
+  }
+
+  function renderRaysSVG() {
+    const svg = $('raySvg');
+    if (!svg) return;
+    svg.innerHTML = '';
+    if (!state.submitted) return;
+
+    if (state.showAllRays) {
+      for (const entry of state.firedOrder) {
+        drawPathIntoSvg(svg, entry, true);
+      }
+    } else if (state.selectedRayIdx !== null && state.firedOrder[state.selectedRayIdx]) {
+      drawPathIntoSvg(svg, state.firedOrder[state.selectedRayIdx], true);
+    }
+  }
+
+  function renderSinglePostProbe(p, pathInfo) {
+    const svg = $('raySvg');
+    if (!svg) return;
+    svg.innerHTML = '';
+    const color = pathInfo.result === HIT ? '#ef5b5b' : pathInfo.result === REFLECT ? '#a78bfa' : '#38bdf8';
+    drawPathIntoSvg(svg, { pathInfo, result: pathInfo.result, color }, true);
+    const label = pathInfo.result === HIT ? 'HIT' : pathInfo.result === REFLECT ? 'REFLECT' : `Port ${pathInfo.result + 1}`;
+    showToast(`Post-game inspect: Port ${p + 1} → ${label}`);
+  }
+
+  function renderTelemetry() {
+    const K = state.puzzle.atoms.length;
+    const rayScore = computeRayScore();
+    let displayScore = rayScore;
+    if (state.submitted && !state.gaveUp) {
+      const { missed, falsePos } = computeWrongCount();
+      displayScore += Math.max(missed, falsePos) * 5;
+    }
+    $('statScore').textContent = displayScore;
+    $('statRays').textContent = state.firedOrder.length;
+    const rec = state.puzzle.id ? saveData.records[state.puzzle.id] : null;
+    $('statBest').textContent = rec ? rec.bestScore : '—';
+
+    $('atomCountLabel').textContent = `Atoms placed: ${state.guesses.size} / ${K}`;
+    const pips = $('atomPips');
+    pips.innerHTML = '';
+    const totalPips = Math.max(K, state.guesses.size);
+    for (let i = 0; i < totalPips; i++) {
+      const d = document.createElement('span');
+      d.className = 'pip';
+      if (i < state.guesses.size) {
+        d.classList.add(i >= K ? 'over' : 'filled');
+      }
+      pips.appendChild(d);
+    }
+  }
+
+  function renderLog() {
+    logList.innerHTML = '';
+    $('logHintText').textContent = state.submitted ? 'Click row to inspect ray path' : 'Click a port or enter #';
+    if (state.firedOrder.length === 0) {
+      logList.innerHTML = `<div class="log-empty">No rays fired yet.<br>Click any border port (1–${4 * state.puzzle.size}) to probe the Black Box.</div>`;
+      return;
+    }
+    state.firedOrder.forEach((e, idx) => {
+      const row = document.createElement('div');
+      row.className = 'log-row';
+      if (state.submitted && !state.showAllRays && state.selectedRayIdx === idx) {
+        row.classList.add('active-ray');
+      }
+      const callStr = `Port ${e.port + 1}`;
+      let respHtml = '';
+      if (e.result === HIT) {
+        respHtml = `<span class="log-badge hit">HIT (+1)</span>`;
+      } else if (e.result === REFLECT) {
+        respHtml = `<span class="log-badge reflect">REFLECT (+1)</span>`;
+      } else {
+        respHtml = `<span class="log-badge detour" style="color:${e.color};background:${e.color}20;">→ Port ${e.result + 1} (#${e.detourNum}, +2)</span>`;
+      }
+      row.innerHTML = `<span class="log-idx">#${idx + 1}</span><span>${callStr}</span>${respHtml}`;
+      row.addEventListener('mouseenter', () => {
+        state.hoverPorts.clear();
+        state.hoverPorts.add(e.port);
+        if (e.result >= 0) state.hoverPorts.add(e.result);
+        syncPortHighlights();
+      });
+      row.addEventListener('mouseleave', clearHover);
+      row.addEventListener('click', () => {
+        if (state.submitted) {
+          state.showAllRays = false;
+          state.selectedRayIdx = (state.selectedRayIdx === idx) ? null : idx;
+          renderRaysSVG();
+          renderLog();
+        }
+      });
+      logList.appendChild(row);
+    });
+  }
+
+  function renderResultBanner() {
+    if (!state.submitted) {
+      resultBanner.className = 'result-banner';
+      return;
+    }
+    const { correct, missed, falsePos } = computeWrongCount();
+    const K = state.puzzle.atoms.length;
+    const rayScore = computeRayScore();
+    const wrong = Math.max(missed, falsePos);
+    const total = rayScore + wrong * 5;
+
+    if (state.gaveUp) {
+      resultBanner.className = 'result-banner show partial';
+      $('resultTitle').textContent = 'Solution Revealed';
+      $('resultSub').textContent = `Click any port or log entry to trace how each ray bent around the ${K} hidden atoms.`;
+    } else if (missed === 0 && falsePos === 0) {
+      resultBanner.className = 'result-banner show perfect';
+      $('resultTitle').textContent = `★ Perfect Deduction! Final Score: ${total}`;
+      $('resultSub').textContent = `All ${K} atoms found with ${state.firedOrder.length} rays (${rayScore} ray pts, 0 penalty). Click any port to inspect its beam!`;
+    } else {
+      resultBanner.className = 'result-banner show partial';
+      $('resultTitle').textContent = `Found ${correct} / ${K} Atoms · Final Score: ${total}`;
+      $('resultSub').textContent = `${rayScore} ray pts + ${wrong * 5} penalty (${wrong} missed/wrong × 5). Click any port to see the true ray paths.`;
+    }
+    $('btnShowAllRays').textContent = state.showAllRays ? 'Hide All Rays' : '✨ Show All Rays';
+  }
+
+  function updateBookBadge() {
+    const solved = Object.keys(saveData.records).length;
+    $('bookCountBadge').textContent = `${solved}/${PUZZLE_BOOK.length}`;
+  }
+
+  // === PUZZLE BOOK MODAL ===
+  const VOLUMES = [
+    { vol: 1, name: 'Vol I · Apprentice', meta: '6×6 · 3 Atoms' },
+    { vol: 2, name: 'Vol II · Classic', meta: '8×8 · 4 Atoms' },
+    { vol: 3, name: 'Vol III · Master', meta: '8×8 · 5 Atoms' },
+    { vol: 4, name: 'Vol IV · Grandmaster', meta: '8×8 · 6 Atoms' }
+  ];
+
+  function renderBookModal() {
+    const total = PUZZLE_BOOK.length;
+    const recs = Object.values(saveData.records);
+    const solved = recs.length;
+    const perfect = recs.filter(r => r.perfect).length;
+    $('bookProgressLabel').innerHTML = `<strong>${solved} / ${total}</strong> puzzles solved`;
+    $('bookPerfectLabel').textContent = `★ ${perfect} Perfect`;
+    $('bookProgressFill').style.width = `${(solved / total) * 100}%`;
+
+    const tabs = $('volTabs');
+    tabs.innerHTML = '';
+    for (const v of VOLUMES) {
+      const vp = PUZZLE_BOOK.filter(p => p.vol === v.vol);
+      const vs = vp.filter(p => saveData.records[p.id]).length;
+      const btn = document.createElement('button');
+      btn.className = 'vol-tab' + (state.activeBookVol === v.vol ? ' active' : '');
+      btn.innerHTML = `<span class="vt-name">${v.name}</span><span class="vt-meta">${v.meta} · ${vs}/${vp.length}</span>`;
+      btn.addEventListener('click', () => {
+        state.activeBookVol = v.vol;
+        renderBookModal();
+      });
+      tabs.appendChild(btn);
+    }
+
+    const grid = $('puzzleGrid');
+    grid.innerHTML = '';
+    const list = PUZZLE_BOOK.filter(p => p.vol === state.activeBookVol);
+    for (const p of list) {
+      const rec = saveData.records[p.id];
+      const card = document.createElement('button');
+      card.className = 'puzzle-card';
+      if (state.puzzle && state.puzzle.id === p.id) card.classList.add('current');
+      if (rec && rec.perfect) card.classList.add('solved-perfect');
+      const status = rec ? (rec.perfect ? `★ ${rec.bestScore}` : `✓ ${rec.bestScore}`) : '—';
+      card.innerHTML = `
+        <div class="pc-top">
+          <span>#${p.num}</span>
+          <span class="pc-score" style="${!rec ? 'color:var(--text-dim)' : ''}">${status}</span>
+        </div>
+        <div class="pc-meta">${p.stats.detours} detours · ${p.stats.reflects}R · ${p.stats.hits}H</div>
+      `;
+      card.addEventListener('click', () => {
+        loadPuzzle(p, null);
+        closeModal('bookModal');
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  // === MODALS & EVENTS ===
+  function openModal(id) {
+    if (id === 'bookModal') renderBookModal();
+    if (id === 'syncModal') $('syncCodeBox').value = encodeProgress();
+    $(id).classList.add('open');
+  }
+  function closeModal(id) {
+    $(id).classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  // Topbar buttons
+  $('btnBook').addEventListener('click', () => openModal('bookModal'));
+  $('btnEndless').addEventListener('click', () => { $('genStatus').textContent = ''; openModal('endlessModal'); });
+  $('btnRules').addEventListener('click', () => openModal('rulesModal'));
+  $('btnSync').addEventListener('click', () => openModal('syncModal'));
+  $('btnTheme').addEventListener('click', () => applyTheme(saveData.theme === 'dark' ? 'light' : 'dark'));
+
+  // Tool toggles
+  function setTool(t) {
+    state.tool = t;
+    $('toolAtom').classList.toggle('active-tool', t === 'atom');
+    $('toolEmpty').classList.toggle('active-tool', t === 'empty');
+    $('toolMaybe').classList.toggle('active-tool', t === 'maybe');
+  }
+  $('toolAtom').addEventListener('click', () => setTool('atom'));
+  $('toolEmpty').addEventListener('click', () => setTool('empty'));
+  $('toolMaybe').addEventListener('click', () => setTool('maybe'));
+  $('btnHalo').addEventListener('click', () => {
+    state.showHalo = !state.showHalo;
+    $('btnHalo').classList.toggle('active-tool', state.showHalo);
+    renderBoard();
+  });
+  $('btnClearNotes').addEventListener('click', () => {
+    state.notes.clear();
+    renderBoard();
+    persistSave();
+  });
+
+  // Submit / Reveal / Post-game actions
+  $('btnSubmit').addEventListener('click', () => submitSolution(false));
+  $('btnGiveUp').addEventListener('click', () => {
+    if (!state.submitted && confirm('Reveal the hidden atoms for this puzzle?')) submitSolution(true);
+  });
+  $('btnShowAllRays').addEventListener('click', () => {
+    state.showAllRays = !state.showAllRays;
+    state.selectedRayIdx = null;
+    renderRaysSVG();
+    renderLog();
+    renderResultBanner();
+  });
+  $('btnRetryPuzzle').addEventListener('click', () => loadPuzzle(state.puzzle, null));
+  $('btnResetBoard').addEventListener('click', () => {
+    if (state.firedOrder.length === 0 || state.submitted || confirm('Restart this puzzle from scratch?')) {
+      loadPuzzle(state.puzzle, null);
+    }
+  });
+
+  function goBookOffset(delta) {
+    if (!state.puzzle || !state.puzzle.id) return;
+    const next = PUZZLE_BOOK.find(p => p.id === state.puzzle.id + delta);
+    if (next) loadPuzzle(next, null);
+  }
+  $('btnPrev').addEventListener('click', () => goBookOffset(-1));
+  $('btnNext').addEventListener('click', () => goBookOffset(1));
+  $('btnBannerNext').addEventListener('click', () => goBookOffset(1));
+
+  // Call & Response numeric input
+  $('callForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = $('portInput');
+    const val = parseInt(inp.value, 10);
+    const maxP = 4 * state.puzzle.size;
+    if (isNaN(val) || val < 1 || val > maxP) {
+      showToast(`Enter a port number between 1 and ${maxP}.`);
+      return;
+    }
+    firePort(val - 1, false);
+    inp.value = '';
+    inp.focus();
+  });
+
+  // Endless Unique generator buttons
+  document.querySelectorAll('[data-gen]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [N, K] = btn.dataset.gen.split(',').map(Number);
+      $('genStatus').textContent = `Searching & verifying unique ${N}×${N} (${K}-atom) puzzle...`;
+      setTimeout(() => {
+        const p = generateUniquePuzzleJS(N, K);
+        if (p) {
+          loadPuzzle(p, null);
+          closeModal('endlessModal');
+          showToast(`Generated verified unique ${N}×${N} puzzle in ${p.verifiedMs}ms!`);
+        } else {
+          $('genStatus').textContent = 'Could not generate in time — please try again.';
+        }
+      }, 25);
+    });
+  });
+
+  // === SYNC / SAVE EXPORT & MERGE ===
+  function encodeProgress() {
+    const payload = { v: 1, records: saveData.records };
+    return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  }
+
+  function mergeRecords(incoming) {
+    if (!incoming || typeof incoming !== 'object') throw new Error('Invalid format');
+    const recs = incoming.records || incoming;
+    let mergedCount = 0;
+    for (const [id, r] of Object.entries(recs)) {
+      if (!r || typeof r.bestScore !== 'number') continue;
+      const prev = saveData.records[id];
+      if (!prev || (r.perfect && !prev.perfect) || (!!r.perfect === !!prev.perfect && r.bestScore < prev.bestScore)) {
+        saveData.records[id] = { bestScore: r.bestScore, perfect: !!r.perfect };
+        mergedCount++;
+      }
+    }
+    persistSave();
+    renderAll();
+    return mergedCount;
+  }
+
+  $('btnCopyCode').addEventListener('click', async () => {
+    const code = encodeProgress();
+    $('syncCodeBox').value = code;
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast('Save code copied to clipboard!');
+    } catch (_) {
+      $('syncCodeBox').select();
+      document.execCommand('copy');
+      showToast('Save code copied!');
+    }
+  });
+
+  $('btnImportCode').addEventListener('click', () => {
+    try {
+      const raw = $('syncCodeBox').value.trim();
+      const jsonStr = raw.startsWith('{') ? raw : decodeURIComponent(escape(atob(raw)));
+      const parsed = JSON.parse(jsonStr);
+      const n = mergeRecords(parsed);
+      showToast(`Merged progress successfully (${n} puzzle records updated)!`);
+      closeModal('syncModal');
+    } catch (_) {
+      showToast('Invalid save code — please check and try again.');
+    }
+  });
+
+  $('btnDownloadBackup').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ v: 1, exportedAt: new Date().toISOString(), records: saveData.records }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'black-box-progress.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('Downloaded black-box-progress.json');
+  });
+
+  $('btnUploadBackup').addEventListener('click', () => $('fileImportInput').click());
+  $('fileImportInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const n = mergeRecords(parsed);
+        showToast(`Imported backup (${n} records updated)!`);
+        closeModal('syncModal');
+      } catch (_) {
+        showToast('Could not read backup JSON file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  $('btnResetProgress').addEventListener('click', () => {
+    if (confirm('Erase all saved Puzzle Book completion checkmarks and best scores?')) {
+      saveData.records = {};
+      persistSave();
+      renderAll();
+      closeModal('syncModal');
+      showToast('Progress reset.');
+    }
+  });
+
+  // === INITIAL BOOT ===
+  applyTheme(saveData.theme);
+  if (saveData.activeGame && saveData.activeGame.puzzle) {
+    loadPuzzle(saveData.activeGame.puzzle, saveData.activeGame);
+  } else {
+    const initial = PUZZLE_BOOK.find(p => p.id === saveData.currentBookId) || PUZZLE_BOOK[15] || PUZZLE_BOOK[0];
+    loadPuzzle(initial, null);
+  }
+})();
+</script>
+</body>
+</html>
