@@ -1044,7 +1044,7 @@
           <p>Every Asteroid must be <strong>adjacent to at least one other Asteroid</strong> (forming two pairs of 2, or one contiguous block of 4).</p>
         </div>
         <div class="rule-box">
-          <h3><span style="color:var(--d-color)">D</span> Dwarf Planets (1 Std / 4 Exp) — 2 / 4 pts</h3>
+          <h3><span style="color:var(--d-color)">D</span> Dwarf Planets (1 Std / 4 Exp) — 4 pts Std / 2 pts ea. Exp</h3>
           <p><strong>Never adjacent to Planet X.</strong> In Expert mode (18 sectors), all 4 Dwarf Planets must bound a region of <strong>exact width 6</strong> (<code>D · · · · D</code>) with a Dwarf Planet at each end and 2 in the 4 inner slots—giving 6 possible arrangements (4 adjacent <code>D D D D</code> is invalid!).</p>
         </div>
         <div class="rule-box">
@@ -1182,7 +1182,7 @@
     if (obj === A) return 2;
     if (obj === C) return 3;
     if (obj === G) return 4;
-    if (obj === D) return N === 18 ? 4 : 2;
+    if (obj === D) return N === 18 ? 2 : 4;
     return 0;
   }
   function isPrimeSec(s1) { return PRIMES.has(s1); }
