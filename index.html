@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Logic Games">
+<meta name="theme-color" content="#0a0e17">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<title>Logic Games Arcade — Offline Deduction Collection</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg-elev: #111827;
+    --bg-card: #172033;
+    --bg-hover: #1f2b44;
+    --border: #26344d;
+    --border-strong: #3c4f73;
+    --text: #eaf0fa;
+    --text-muted: #96a5c0;
+    --text-dim: #647491;
+    --accent: #eab308;
+    --accent-soft: rgba(234, 179, 8, 0.16);
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.16);
+    --cyan: #38bdf8;
+    --rose: #fb7185;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  [data-theme="light"] {
+    --bg: #f4f1ea;
+    --bg-elev: #fcfaf5;
+    --bg-card: #ffffff;
+    --bg-hover: #efe9dc;
+    --border: #ddd4c2;
+    --border-strong: #bfb297;
+    --text: #1a2130;
+    --text-muted: #566176;
+    --text-dim: #8a93a6;
+    --accent: #b45309;
+    --accent-soft: rgba(180, 83, 9, 0.12);
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.13);
+    --cyan: #0284c7;
+    --rose: #e11d48;
+    --shadow: 0 10px 26px rgba(35, 28, 16, 0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    touch-action: manipulation;
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .hero-left { display: flex; align-items: center; gap: 14px; }
+  .hero-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 18px var(--accent-soft);
+    flex-shrink: 0;
+    object-fit: cover;
+  }
+  .hero h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.04em; }
+  .hero p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+  .hero-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700;
+    background: var(--bg-card); color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .pill.ready { background: var(--ok-soft); color: var(--ok); border-color: rgba(52, 211, 153, 0.4); }
+
+  button {
+    font-family: inherit; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+    padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+  .ios-tip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 12px 16px; border-radius: 13px;
+    background: var(--accent-soft); border: 1px solid rgba(234, 179, 8, 0.35);
+    font-size: 13px; line-height: 1.45;
+  }
+  .ios-tip.hidden { display: none; }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .game-card {
+    text-decoration: none;
+    color: inherit;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.14s, border-color 0.14s, background 0.14s;
+  }
+  .game-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: var(--bg-card);
+  }
+  .gc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .gc-emblem {
+    width: 48px; height: 48px; border-radius: 13px;
+    background: var(--bg); border: 1.5px solid var(--border-strong);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .gc-title { font-size: 18px; font-weight: 800; }
+  .gc-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .gc-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; flex: 1; }
+
+  .gc-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+  }
+  .gc-prog-wrap {
+    display: flex; flex-direction: column; gap: 5px;
+    padding-top: 4px; border-top: 1px solid var(--border);
+  }
+  .gc-prog-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-family: var(--font-mono);
+  }
+  .prog-track {
+    height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden;
+  }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); }
+  .gc-cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 9px 14px; border-radius: 10px; font-weight: 800; font-size: 13.5px;
+    background: var(--accent); color: #10131a; margin-top: 2px;
+  }
+
+  .footer-note {
+    text-align: center; font-size: 12px; color: var(--text-dim); line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-left">
+      <img src="./icons/icon-192.png" alt="Logic Games Arcade" class="hero-icon">
+      <div>
+        <h1>LOGIC GAMES ARCADE</h1>
+        <p>Verified unique-solution deduction games · 100% offline-ready</p>
+      </div>
+    </div>
+    <div class="hero-right">
+      <span id="offlinePill" class="pill">Checking offline cache…</span>
+      <button id="btnTheme" title="Toggle light / dark theme">☀️</button>
+    </div>
+  </header>
+
+  <div id="iosTip" class="ios-tip">
+    <span><strong>📱 Playing on iPhone or iPad?</strong> Tap Safari's <strong>Share</strong> button and choose <strong>Add to Home Screen</strong>. All games cache automatically so you can play offline on flights just like a native app!</span>
+    <button id="btnDismissTip" style="padding:4px 9px;font-size:12px;">Got it</button>
+  </div>
+
+  <section id="gamesGrid" class="games-grid"></section>
+
+  <footer class="footer-note">
+    All progress and best scores are saved locally on this device. Use each game's <strong>Sync</strong> button to transfer progress between your iPhone, laptop, and desktop.
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const GAMES = [
+    {
+      id: 'black-box',
+      title: 'Black Box',
+      subtitle: 'Eric Solomon Classic · 100 Verified Puzzles',
+      href: './black-box/index.html',
+      desc: 'Fire laser rays into a hidden grid of atoms and deduce their exact positions from Hits, 90° Deflections, and Reflections. Includes 4 verified unique-solution volumes + Endless mode and animated ray replays.',
+      tags: ['6×6 & 8×8', '100-Puzzle Book', 'Endless Unique'],
+      storageKey: 'blackbox_offline_save_v1',
+      totalPuzzles: 100,
+      accentColor: '#eab308',
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="3" width="18" height="18" rx="3" stroke="#eab308" stroke-width="1.6"/>
+        <circle cx="12" cy="12" r="4" fill="#eab308"/>
+        <path d="M1 8H7L10 5V1" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`
+    },
+    {
+      id: 'planet-x',
+      title: 'The Search for Planet X',
+      subtitle: 'Observatory, Rival Bot & Digital Deduction Sheet',
+      href: './planet-x/index.html',
+      desc: 'Scan the visible sky, research astronomical rules, submit theories for Peer Review, and race the built-in Bot to locate Planet X—or switch to Pure Solo or blank Companion Sheet mode.',
+      tags: ['12 & 18 Sectors', '40 Verified Skies', 'Rule Coach', 'What-If Mode'],
+      storageKey: 'planetx_observatory_save_v1',
+      totalPuzzles: 40,
+      accentColor: '#fb7185',
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="8.5" stroke="#eab308" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+        <circle cx="12" cy="12" r="4.2" fill="#fb7185"/>
+        <path d="M5 17C8 14 16 10 19 7" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>`
+    }
+  ];
+
+  // Theme persistence
+  const THEME_KEY = 'arcade_theme_v1';
+  const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (_) { return 'dark'; } })();
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('btnTheme').textContent = t === 'dark' ? '☀️' : '🌙';
+    try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+  }
+  setTheme(savedTheme);
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  // Hide iOS install tip if already in standalone PWA mode or dismissed
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const tipDismissed = (() => { try { return localStorage.getItem('arcade_tip_dismissed') === '1'; } catch (_) { return false; } })();
+  if (isStandalone || tipDismissed) document.getElementById('iosTip').classList.add('hidden');
+  document.getElementById('btnDismissTip').addEventListener('click', () => {
+    document.getElementById('iosTip').classList.add('hidden');
+    try { localStorage.setItem('arcade_tip_dismissed', '1'); } catch (_) {}
+  });
+
+  // Render Game Cards with live offline progress
+  const grid = document.getElementById('gamesGrid');
+  for (const g of GAMES) {
+    let solved = 0;
+    try {
+      const raw = localStorage.getItem(g.storageKey);
+      if (raw) solved = Object.keys(JSON.parse(raw).records || {}).length;
+    } catch (_) {}
+    const pct = Math.min(100, Math.round((solved / g.totalPuzzles) * 100));
+    const a = document.createElement('a');
+    a.className = 'game-card';
+    a.href = g.href;
+    a.innerHTML = `
+      <div class="gc-top">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="gc-emblem" style="border-color:${g.accentColor}">${g.svg}</div>
+          <div>
+            <div class="gc-title">${g.title}</div>
+            <div class="gc-sub">${g.subtitle}</div>
+          </div>
+        </div>
+      </div>
+      <div class="gc-desc">${g.desc}</div>
+      <div class="gc-tags">${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="gc-prog-wrap">
+        <div class="gc-prog-row">
+          <span style="color:var(--text-muted)">Book Progress</span>
+          <span style="color:var(--ok);font-weight:800;">${solved} / ${g.totalPuzzles} solved</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+      </div>
+      <span class="gc-cta">Play ${g.title} →</span>
+    `;
+    grid.appendChild(a);
+  }
+
+  // Register Service Worker when served over HTTP/HTTPS (GitHub Pages / localhost)
+  const pill = document.getElementById('offlinePill');
+  if ((location.protocol === 'https:' || location.protocol === 'http:') && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => {
+        pill.textContent = '✓ Cached & Ready Offline';
+        pill.classList.add('ready');
+      })
+      .catch(() => {
+        pill.textContent = 'Online Mode';
+      });
+  } else {
+    pill.textContent = '✓ Local Offline File';
+    pill.classList.add('ready');
+  }
+})();
+</script>
+</body>
+</html>

@@ -52,3 +52,13 @@ An offline observatory, verified Sky Book, Rival Bot, and interactive Digital De
 5. **Bot & Scoring Fidelity:**
    - Enforced the no-consecutive-Research rule for the Bot (`botLastWasResearch`).
    - Corrected Dwarf Planet theory scoring to **4 pts** in Standard (12-sector) mode and **2 pts each** in Expert (18-sector) mode.
+
+---
+
+## 3. Logic Games Arcade & Offline iOS PWA (`index.html`, `sw.js`, `manifest.webmanifest`, `icons/`)
+
+Added unified GitHub Pages hosting + offline Progressive Web App (PWA) support so all current and future games run smoothly on iPhone/iPad (where iOS Quick Look disables JavaScript on local `.html` files) as well as laptops and desktops:
+- **Top-Level Arcade Launcher (`index.html`):** Displays cards for all games with live offline `localStorage` book progress bars, Light/Dark theme, and an iOS "Add to Home Screen" install hint (hidden automatically in standalone mode).
+- **Offline Service Worker (`sw.js`) & Web App Manifest (`manifest.webmanifest`):** Pre-caches the launcher, icons (`180×180`, `192×192`, `512×512` PNGs), Black Box, and Planet X using relative GitHub Pages paths and a network-first + offline cache fallback strategy. Skips registration quietly when opened locally via `file://`.
+- **iPhone / Mobile Polish:** Added `apple-touch-icon`, `viewport-fit=cover` safe-area padding, `touch-action: manipulation` (no double-tap zoom delay), responsive narrow-screen grids, and `← Games` navigation back to the launcher in both games.
+
