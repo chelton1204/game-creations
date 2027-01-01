@@ -62,3 +62,23 @@ Added unified GitHub Pages hosting + offline Progressive Web App (PWA) support s
 - **Offline Service Worker (`sw.js`) & Web App Manifest (`manifest.webmanifest`):** Pre-caches the launcher, icons (`180×180`, `192×192`, `512×512` PNGs), Black Box, and Planet X using relative GitHub Pages paths and a network-first + offline cache fallback strategy. Skips registration quietly when opened locally via `file://`.
 - **iPhone / Mobile Polish:** Added `apple-touch-icon`, `viewport-fit=cover` safe-area padding, `touch-action: manipulation` (no double-tap zoom delay), responsive narrow-screen grids, and `← Games` navigation back to the launcher in both games.
 
+---
+
+## 4. Mastermind (`mastermind/`)
+
+Classic code-breaking deduction game combining free play across Classic/Super/Custom presets with a verified minimal-clue static Puzzle Book.
+
+### Core Design & Decisions
+- **Canonical Duplicate-Safe Scoring & Automated Verification:** Implemented exact Mastermind Exact (`●`) and Misplaced (`○`) peg scoring (handling duplicate colors accurately via frequency minimums minus exact hits), verified with C# unit tests across 360 (No-Dupes), 1,296 (Classic), and 32,768 (Super 5-Peg) code spaces.
+- **35-Puzzle Verified Minimal Unique Book (`scripts/generate_book.ps1`):**
+  - **Vol I — Classic No-Dupes (`4×6`):** 15 puzzles (3–4 clues)
+  - **Vol II — Classic Duplicates (`4×6`):** 10 puzzles (4–5 clues)
+  - **Vol III — Super 5-Peg (`5×8`):** 10 puzzles (5–6 clues)
+  - Every puzzle is exhaustively verified to have **strictly 1 unique consistent code** AND **minimal clues** (removing any single clue row leaves ≥ 2 consistent codes), rewarding one-shot deductions (`★`).
+- **Free Play & Post-Game Narrowing Analysis:** Supports Classic (`4×6`), No-Dupes (`4×6`), Super (`5×8`), and Custom rules (`4–5` pegs, `6–8` colors, `8–12` guesses, duplicates ON/OFF). Upon game completion, every guess row displays the exact number of consistent codes remaining after that guess.
+- **Deduction Scratchpad, Accessibility & Opt-In Logic Coach (Default OFF):**
+  - Interactive Color × Slot elimination matrix (`· → ✕ → ✓`) plus 1-tap Color In/Out marking, optional `123` peg numbers for colorblind clarity, and desktop keyboard shortcuts (`1–8`, `Backspace`, `Enter`).
+  - Opt-in **Logic Coach** shows live consistent-code counts and warns before submission if a draft contradicts any prior row's feedback.
+- **Arcade & Offline PWA Integration:** Added Mastermind card to root `index.html`, bumped `sw.js` cache to `game-creations-v2`, and precached `./mastermind/index.html` for seamless iPhone offline play.
+
+

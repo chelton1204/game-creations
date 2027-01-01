@@ -1,4 +1,4 @@
-const CACHE_NAME = 'game-creations-v1';
+const CACHE_NAME = 'game-creations-v2';
 
 // Add new game folders here whenever a new game is added to the repository
 const PRECACHE_URLS = [
@@ -11,7 +11,9 @@ const PRECACHE_URLS = [
   './black-box/',
   './black-box/index.html',
   './planet-x/',
-  './planet-x/index.html'
+  './planet-x/index.html',
+  './mastermind/',
+  './mastermind/index.html'
 ];
 
 self.addEventListener('install', (event) => {

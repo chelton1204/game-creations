@@ -1,0 +1,1533 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mastermind">
+<meta name="theme-color" content="#0a0e17">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<title>Mastermind — Classic Code-Breaker &amp; Verified Puzzle Book</title>
+<style>
+  :root {
+    --bg: #0b0f18;
+    --bg-elev: #121826;
+    --bg-card: #182033;
+    --bg-hover: #212c44;
+    --border: #27344d;
+    --border-strong: #3c4f73;
+    --text: #eaf0fa;
+    --text-muted: #96a5c0;
+    --text-dim: #647491;
+    --accent: #eab308;
+    --accent-soft: rgba(234, 179, 8, 0.16);
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.16);
+    --err: #f43f5e;
+    --err-soft: rgba(244, 63, 94, 0.16);
+    --warn: #fb923c;
+    --warn-soft: rgba(251, 146, 60, 0.16);
+    --peg-exact-bg: #f59e0b;
+    --peg-exact-border: #fde047;
+    --peg-mis-bg: #e2e8f0;
+    --peg-mis-border: #94a3b8;
+    --slot-bg: #0e1421;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f1ea;
+    --bg-elev: #fcfaf5;
+    --bg-card: #ffffff;
+    --bg-hover: #efe9dc;
+    --border: #dcd3c1;
+    --border-strong: #bfb297;
+    --text: #1a2130;
+    --text-muted: #566176;
+    --text-dim: #8a93a6;
+    --accent: #b45309;
+    --accent-soft: rgba(180, 83, 9, 0.12);
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.13);
+    --err: #dc2626;
+    --err-soft: rgba(220, 38, 38, 0.12);
+    --warn: #d97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --peg-exact-bg: #1e293b;
+    --peg-exact-border: #0f172a;
+    --peg-mis-bg: #ffffff;
+    --peg-mis-border: #64748b;
+    --slot-bg: #ebe5d8;
+    --shadow: 0 10px 26px rgba(35, 28, 16, 0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    touch-action: manipulation;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: calc(9px + env(safe-area-inset-top)) 18px 9px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-arcade {
+    text-decoration: none;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .back-arcade:hover { color: var(--text); border-color: var(--accent); background: var(--bg-hover); }
+  .brand-logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, #1b2236, #0d121f);
+    border: 1.5px solid var(--accent);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .brand-title { font-weight: 800; letter-spacing: 0.09em; font-size: 15.5px; line-height: 1.1; }
+  .brand-sub { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid rgba(234, 179, 8, 0.3);
+  }
+  .pill.verified { background: var(--ok-soft); color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700;
+  }
+  .mode-btn.active { background: var(--bg-card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+
+  .nav-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  button {
+    font-family: inherit; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+    padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
+  }
+  button:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #111318; border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+  button.ok-btn { background: var(--ok); color: #052217; border-color: var(--ok); }
+  button.danger { color: var(--err); border-color: rgba(244, 63, 94, 0.35); }
+  button.danger:hover:not(:disabled) { background: var(--err-soft); border-color: var(--err); }
+  button.active-toggle { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  button.sm { padding: 4px 8px; font-size: 11.5px; }
+
+  /* Layout */
+  .shell {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 18px calc(28px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .topbar { padding: calc(8px + env(safe-area-inset-top)) 10px 8px; gap: 7px; }
+    .shell { padding: 10px 10px calc(24px + env(safe-area-inset-bottom)); gap: 12px; }
+    .panel { padding: 12px 10px !important; }
+    .nav-actions button { padding: 5px 8px; font-size: 11.5px; }
+  }
+
+  .panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .panel-title { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* Preset Strip */
+  .preset-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+    padding: 8px 10px; border-radius: 10px;
+    background: var(--bg-card); border: 1px solid var(--border);
+  }
+  .preset-btn { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+  .preset-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  /* Secret Code Shield */
+  .secret-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 14px; border-radius: 12px;
+    background: var(--bg-card); border: 1.5px solid var(--border-strong);
+    margin-bottom: 12px;
+  }
+  .secret-bar.revealed-win { border-color: var(--ok); background: var(--ok-soft); }
+  .secret-bar.revealed-loss { border-color: var(--err); background: var(--err-soft); }
+  .secret-lbl { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+
+  /* Pegs */
+  .pegs-row { display: flex; align-items: center; gap: 9px; }
+  .peg {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    background: var(--slot-bg);
+    display: grid; place-items: center;
+    font-family: var(--font-mono); font-weight: 900; font-size: 13.5px;
+    color: rgba(255,255,255,0.92);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+    position: relative;
+    transition: transform 0.1s, box-shadow 0.15s, border-color 0.15s;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .peg.filled {
+    box-shadow: inset 0 -4px 7px rgba(0,0,0,0.35), inset 0 3px 5px rgba(255,255,255,0.28), 0 2px 8px rgba(0,0,0,0.28);
+  }
+  .peg.secret-hidden {
+    background: repeating-linear-gradient(135deg, var(--bg-hover), var(--bg-hover) 5px, var(--slot-bg) 5px, var(--slot-bg) 10px);
+    color: var(--text-muted); text-shadow: none; font-size: 15px;
+  }
+  .peg.active-slot {
+    cursor: pointer;
+  }
+  .peg.active-slot.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    transform: scale(1.06);
+  }
+  .peg.sm { width: 32px; height: 32px; font-size: 12px; }
+  @media (max-width: 600px) {
+    .peg { width: 34px; height: 34px; font-size: 12px; }
+    .pegs-row { gap: 6px; }
+  }
+
+  /* Guess Rows Board */
+  .board-rows {
+    display: flex; flex-direction: column; gap: 6px;
+    margin-bottom: 12px;
+  }
+  .guess-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 11px;
+    border-radius: 11px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+  .guess-row.clue-row {
+    border-left: 3px solid var(--accent);
+  }
+  .guess-row.active-input {
+    border: 1.5px solid var(--accent);
+    background: var(--bg-hover);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .guess-row.empty-future {
+    opacity: 0.36;
+  }
+  .row-num {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; color: var(--text-dim); text-align: center;
+  }
+  .row-num.clue-tag { color: var(--accent); }
+
+  /* Feedback Cluster */
+  .fb-wrap {
+    display: flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 96px;
+  }
+  .fb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 12px);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 7px;
+    background: var(--slot-bg);
+    border: 1px solid var(--border);
+  }
+  .fb-grid.pegs5 { grid-template-columns: repeat(3, 11px); gap: 3px; }
+  .fb-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(148, 163, 184, 0.14);
+    border: 1px solid var(--border);
+  }
+  .fb-grid.pegs5 .fb-dot { width: 11px; height: 11px; }
+  .fb-dot.exact {
+    background: var(--peg-exact-bg);
+    border-color: var(--peg-exact-border);
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.45);
+  }
+  .fb-dot.mis {
+    background: var(--peg-mis-bg);
+    border-color: var(--peg-mis-border);
+  }
+  .fb-text {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-muted);
+    display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25;
+  }
+  .fb-rem { font-size: 10px; color: var(--ok); font-weight: 700; }
+
+  /* Palette & Submit Dock */
+  .dock {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 12px; border-radius: 12px;
+    background: var(--bg-card); border: 1px solid var(--border);
+  }
+  .palette {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .pal-btn {
+    width: 44px; height: 44px; border-radius: 50%; padding: 0;
+    justify-content: center;
+    font-family: var(--font-mono); font-weight: 900; font-size: 15px;
+    color: rgba(255,255,255,0.95);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+    border: 2.5px solid rgba(255,255,255,0.22);
+    box-shadow: inset 0 -4px 7px rgba(0,0,0,0.35), inset 0 3px 5px rgba(255,255,255,0.3), 0 3px 10px rgba(0,0,0,0.3);
+  }
+  .pal-btn:hover:not(:disabled) { transform: scale(1.09); border-color: #ffffff; }
+  .pal-btn.used-nodup { opacity: 0.35; transform: scale(0.92); }
+  .dock-actions {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Coach Warning Banner */
+  .coach-box {
+    display: none;
+    padding: 10px 13px; border-radius: 11px;
+    border: 1px solid var(--ok); background: var(--ok-soft);
+    font-size: 12.5px; line-height: 1.45; margin-bottom: 12px;
+  }
+  .coach-box.show { display: block; }
+  .coach-box.conflict { border-color: var(--err); background: var(--err-soft); }
+  .coach-head { font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+
+  /* Result Banner */
+  .result-banner {
+    display: none; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--bg-card);
+    margin-bottom: 12px; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .result-banner.show { display: flex; }
+  .result-banner.win { border-color: var(--ok); background: var(--ok-soft); }
+  .result-banner.loss { border-color: var(--err); background: var(--err-soft); }
+
+  /* Right Sidebar: Scratchpad & Stats */
+  .sidebar { display: flex; flex-direction: column; gap: 14px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-box {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 6px; text-align: center;
+  }
+  .stat-val { font-family: var(--font-mono); font-size: 19px; font-weight: 800; line-height: 1.1; }
+  .stat-lbl { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
+
+  /* Scratchpad Grid */
+  .scratch-table {
+    width: 100%; border-collapse: collapse; font-size: 12px; user-select: none;
+  }
+  .scratch-table th {
+    padding: 6px 4px; text-align: center; font-size: 11px; font-weight: 800;
+    color: var(--text-muted); border-bottom: 1px solid var(--border);
+  }
+  .scratch-table td {
+    padding: 4px 3px; text-align: center; border-bottom: 1px solid var(--border);
+  }
+  .scratch-table tr:last-child td { border-bottom: none; }
+  .sc-color-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--bg-card); width: 100%; justify-content: flex-start;
+  }
+  .sc-color-btn.color-out { opacity: 0.4; text-decoration: line-through; }
+  .sc-color-btn.color-in { border-color: var(--ok); background: var(--ok-soft); }
+  .sc-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+  .sc-cell {
+    width: 34px; height: 28px; border-radius: 6px; padding: 0; justify-content: center;
+    font-family: var(--font-mono); font-size: 13px; font-weight: 800;
+    border: 1px solid transparent; background: transparent; color: var(--text-dim);
+  }
+  .sc-cell:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+  .sc-cell.elim { background: rgba(100,116,145,0.12); color: var(--text-dim); }
+  .sc-cell.conf { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 8, 16, 0.74);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-elev); border: 1px solid var(--border-strong);
+    border-radius: 15px; width: 100%; max-width: 720px; max-height: 88vh;
+    display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(0,0,0,0.55); overflow: hidden;
+  }
+  .modal.narrow { max-width: 500px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .modal-head h2 { font-size: 16px; font-weight: 800; }
+  .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; }
+
+  .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 8px; }
+  .book-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; display: flex; flex-direction: column; align-items: stretch;
+    width: 100%; gap: 4px; text-align: left;
+  }
+  .book-card:hover { border-color: var(--accent); }
+  .book-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .book-card.solved { border-color: rgba(52,211,153,0.5); background: linear-gradient(180deg, var(--bg-card), rgba(52,211,153,0.08)); }
+  .bc-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; }
+  .bc-sub { font-size: 10.5px; color: var(--text-muted); }
+
+  .custom-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+  .field label { color: var(--text-muted); font-weight: 600; }
+  select {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 9px; color: var(--text); font-family: inherit; font-size: 13px;
+  }
+  .sync-textarea {
+    width: 100%; min-height: 86px; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px; color: var(--text); font-family: var(--font-mono); font-size: 11.5px;
+  }
+  .rule-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 13px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted);
+  }
+  .rule-card h3 { color: var(--text); font-size: 13.5px; margin-bottom: 4px; }
+
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(14px);
+    background: var(--bg-card); border: 1px solid var(--accent); color: var(--text);
+    padding: 8px 15px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a href="../index.html" class="back-arcade" title="Back to Logic Games Arcade">← Games</a>
+    <div class="brand-logo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <circle cx="7" cy="8" r="3.4" fill="#ef4444"/>
+        <circle cx="17" cy="8" r="3.4" fill="#3b82f6"/>
+        <circle cx="7" cy="17" r="3.4" fill="#22c55e"/>
+        <circle cx="17" cy="17" r="3.4" fill="#facc15"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">MASTERMIND</div>
+      <div class="brand-sub">
+        <span id="headerSubtitle">Classic · 4 Pegs · 6 Colors</span>
+        <span class="pill verified" id="headerBadge">Duplicates Allowed</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mode-switch" role="group" aria-label="Play mode">
+    <button class="mode-btn active" data-mode="free">🎯 Classic Play</button>
+    <button class="mode-btn" data-mode="book">📖 Puzzle Book <span id="bookBadge" style="font-family:var(--font-mono);font-size:10.5px;opacity:.85;"></span></button>
+  </div>
+
+  <div class="nav-actions">
+    <button id="btnCoach" title="Optional Logic Coach (default OFF): shows remaining consistent codes and warns if your current guess contradicts an earlier clue">🎓 Coach: OFF</button>
+    <button id="btnSymbols" class="active-toggle" title="Show numbers 1–8 on pegs for colorblind accessibility">123</button>
+    <button id="btnRules">❓ Rules</button>
+    <button id="btnSync">💾 Sync</button>
+    <button id="btnTheme" title="Toggle light / dark theme">☀️</button>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- LEFT: Mastermind Peg Board -->
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span id="boardTitle">Classic Mastermind</span>
+        <span class="pill" id="boardRulePill">4 Pegs · 6 Colors</span>
+      </div>
+      <div class="btn-group">
+        <button id="btnOpenBook" class="sm primary" style="display:none;">📖 Browse Book</button>
+        <button id="btnNewGame" class="sm primary">↺ New Code</button>
+      </div>
+    </div>
+
+    <!-- Presets (visible in Classic Play mode) -->
+    <div id="presetBar" class="preset-bar">
+      <div class="btn-group">
+        <button class="preset-btn active" data-preset="classic">Classic (4×6)</button>
+        <button class="preset-btn" data-preset="nodup">No-Dupes (4×6)</button>
+        <button class="preset-btn" data-preset="super">Super (5×8)</button>
+        <button class="preset-btn" data-preset="custom">Custom…</button>
+      </div>
+      <span id="universeLabel" style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">1,296 codes</span>
+    </div>
+
+    <!-- Optional Logic Coach Box -->
+    <div id="coachBox" class="coach-box">
+      <div class="coach-head">
+        <span id="coachHeadText">🎓 Logic Coach</span>
+        <span id="coachCountPill" style="font-family:var(--font-mono);font-size:11.5px;"></span>
+      </div>
+      <div id="coachMsg"></div>
+    </div>
+
+    <!-- Result Banner -->
+    <div id="resultBanner" class="result-banner">
+      <div>
+        <div id="resultTitle" style="font-weight:800;font-size:15px;"></div>
+        <div id="resultSub" style="font-size:12.5px;color:var(--text-muted);margin-top:2px;"></div>
+      </div>
+      <div class="btn-group">
+        <button id="btnResultNext" class="primary sm">Next →</button>
+      </div>
+    </div>
+
+    <!-- Secret Code Shield -->
+    <div id="secretBar" class="secret-bar">
+      <span class="secret-lbl" id="secretLbl">Secret Code</span>
+      <div id="secretPegs" class="pegs-row"></div>
+    </div>
+
+    <!-- Rows -->
+    <div id="boardRows" class="board-rows"></div>
+
+    <!-- Color Palette & Action Dock -->
+    <div id="inputDock" class="dock">
+      <div id="palette" class="palette"></div>
+      <div class="dock-actions">
+        <div class="btn-group">
+          <button id="btnBackspace" class="sm" title="Remove last peg (Backspace)">⌫ Undo Peg</button>
+          <button id="btnClearRow" class="sm">Clear Row</button>
+          <button id="btnGiveUp" class="sm danger">Reveal</button>
+        </div>
+        <button id="btnSubmit" class="primary">Submit Guess ↵</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Stats & Deduction Scratchpad -->
+  <aside class="sidebar">
+    <div class="panel">
+      <div class="panel-head" style="margin-bottom:8px;">
+        <div class="panel-title" style="font-size:13.5px;">📊 Session Telemetry</div>
+        <span id="feedbackLegend" style="font-size:11px;color:var(--text-muted);">● Exact · ○ Misplaced</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statGuesses">0 / 10</div>
+          <div class="stat-lbl" id="statGuessesLbl">Guesses</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statWins">0</div>
+          <div class="stat-lbl">Games Won</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statStreak">0</div>
+          <div class="stat-lbl">Win Streak</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head" style="margin-bottom:8px;">
+        <div class="panel-title" style="font-size:13.5px;">📝 Deduction Scratchpad</div>
+        <button id="btnResetScratch" class="sm">Clear Notes</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
+        Tap a color name to mark it <strong>In Code</strong> or <strong>Out (✕ all slots)</strong>. Tap any slot cell to cycle <code>· → ✕ → ✓</code>.
+      </p>
+      <table class="scratch-table">
+        <thead><tr id="scratchHead"></tr></thead>
+        <tbody id="scratchBody"></tbody>
+      </table>
+    </div>
+  </aside>
+</main>
+
+<!-- Puzzle Book Modal -->
+<div id="bookModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📖 Verified Unique-Solution Mastermind Book</h2>
+      <button class="sm" data-close="bookModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">
+        Every puzzle gives you minimal pre-played clues that mathematically force <strong>exactly 1 unique secret code</strong> (removing any single clue breaks uniqueness!). Can you deduce the code in <strong>1 shot</strong>?
+      </p>
+      <div class="btn-group" id="bookVolTabs">
+        <button class="primary" data-vol="1">Vol I · No-Dupes (15)</button>
+        <button data-vol="2">Vol II · Classic (10)</button>
+        <button data-vol="3">Vol III · Super 5-Peg (10)</button>
+      </div>
+      <div id="bookProgressText" style="font-size:12px;color:var(--text-muted);"></div>
+      <div id="bookGrid" class="book-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Game Modal -->
+<div id="customModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h2>⚙️ Custom Mastermind Rules</h2>
+      <button class="sm" data-close="customModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="custom-grid">
+        <div class="field">
+          <label for="custPegs">Code Length (Pegs)</label>
+          <select id="custPegs"><option value="4">4 Pegs</option><option value="5">5 Pegs</option></select>
+        </div>
+        <div class="field">
+          <label for="custColors">Number of Colors</label>
+          <select id="custColors"><option value="6">6 Colors</option><option value="7">7 Colors</option><option value="8">8 Colors</option></select>
+        </div>
+        <div class="field">
+          <label for="custDupes">Duplicate Colors</label>
+          <select id="custDupes"><option value="1">Allowed (Classic)</option><option value="0">No Duplicates</option></select>
+        </div>
+        <div class="field">
+          <label for="custMax">Max Guesses</label>
+          <select id="custMax"><option value="8">8 Guesses</option><option value="10" selected>10 Guesses</option><option value="12">12 Guesses</option></select>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button data-close="customModal">Cancel</button>
+        <button id="btnStartCustom" class="primary">Start Custom Game</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div id="rulesModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h2>❓ How to Play Mastermind</h2>
+      <button class="sm" data-close="rulesModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="rule-card">
+        <h3>Goal</h3>
+        <p>Deduce the hidden color code by placing guesses and reading the exact feedback pegs after each row.</p>
+      </div>
+      <div class="rule-card">
+        <h3>Feedback Pegs</h3>
+        <p>
+          • <strong>● Exact (Gold/Dark Solid Peg):</strong> One peg in your guess is the <strong>right color in the exact right position</strong>.<br>
+          • <strong>○ Misplaced (White/Silver Peg):</strong> One peg in your guess is the <strong>right color, but in the wrong position</strong>.<br>
+          • <strong>Duplicates Rule:</strong> Each peg in the secret code can only match <em>once</em>. Exact matches always count first, and extra copies of a color in your guess beyond what exists in the secret receive no peg.<br>
+          • <em>Note:</em> Feedback peg order does <strong>not</strong> correspond to slot positions!
+        </p>
+      </div>
+      <div class="rule-card">
+        <h3>Classic Play vs. Verified Puzzle Book</h3>
+        <p>
+          • <strong>Classic Play:</strong> Fresh random secret code in Classic (4×6), No-Dupes (4×6), Super (5×8), or Custom rules. After finishing, each row reveals how many possible codes remained after that guess!<br>
+          • <strong>Puzzle Book (35 Puzzles):</strong> Starts with 3–6 mathematically verified minimal clues that force <strong>one unique solution</strong>—try to solve in a single shot (★)!<br>
+          • <strong>🎓 Logic Coach (Default OFF):</strong> Toggle ON anytime to see how many consistent codes remain and catch guesses that contradict an earlier row before you submit.<br>
+          • <strong>Keyboard:</strong> Keys <code>1</code>–<code>8</code> place colors, <code>Backspace</code> removes, <code>Enter</code> submits.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sync Modal -->
+<div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h2>💾 Offline Progress &amp; Device Sync</h2>
+      <button class="sm" data-close="syncModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">
+        Progress auto-saves locally on this device. Copy a save code or download/import a <code>.json</code> backup to merge your Puzzle Book completions and win stats across iPhone, laptop, and desktop.
+      </p>
+      <div class="btn-group">
+        <button id="btnCopySync" class="primary">📋 Copy Save Code</button>
+        <button id="btnExportJson">⬇ Download .json</button>
+        <button id="btnImportJson">⬆ Import .json</button>
+        <input id="fileImport" type="file" accept=".json,application/json" style="display:none">
+      </div>
+      <textarea id="syncBox" class="sync-textarea" placeholder="Paste save code here..."></textarea>
+      <div style="display:flex;justify-content:space-between;">
+        <button id="btnResetAll" class="danger">Reset Progress</button>
+        <button id="btnMergeSync" class="primary">Merge Save Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PUZZLE_BOOK = [
+  {"id":1,"vol":1,"volName":"Classic No-Dupes","num":1,"pegs":4,"colors":6,"allowDupes":false,"secret":[5,1,4,3],"clues":[{"g":[3,1,4,5],"b":2,"w":2},{"g":[5,4,1,3],"b":2,"w":2},{"g":[5,0,4,1],"b":2,"w":1}]},
+  {"id":2,"vol":1,"volName":"Classic No-Dupes","num":2,"pegs":4,"colors":6,"allowDupes":false,"secret":[2,4,0,3],"clues":[{"g":[3,2,0,4],"b":1,"w":3},{"g":[2,3,1,4],"b":1,"w":2},{"g":[4,0,3,2],"b":0,"w":4}]},
+  {"id":3,"vol":1,"volName":"Classic No-Dupes","num":3,"pegs":4,"colors":6,"allowDupes":false,"secret":[5,2,3,0],"clues":[{"g":[3,2,0,5],"b":1,"w":3},{"g":[2,0,3,1],"b":1,"w":2},{"g":[1,2,5,0],"b":2,"w":1}]},
+  {"id":4,"vol":1,"volName":"Classic No-Dupes","num":4,"pegs":4,"colors":6,"allowDupes":false,"secret":[4,0,3,1],"clues":[{"g":[4,3,1,0],"b":1,"w":3},{"g":[5,0,2,4],"b":1,"w":1},{"g":[3,0,4,1],"b":2,"w":2}]},
+  {"id":5,"vol":1,"volName":"Classic No-Dupes","num":5,"pegs":4,"colors":6,"allowDupes":false,"secret":[0,4,3,2],"clues":[{"g":[4,3,0,2],"b":1,"w":3},{"g":[5,4,2,3],"b":1,"w":2},{"g":[5,0,3,2],"b":2,"w":1}]},
+  {"id":6,"vol":1,"volName":"Classic No-Dupes","num":6,"pegs":4,"colors":6,"allowDupes":false,"secret":[4,3,0,5],"clues":[{"g":[4,0,5,3],"b":1,"w":3},{"g":[3,2,0,5],"b":2,"w":1},{"g":[4,3,5,1],"b":2,"w":1}]},
+  {"id":7,"vol":1,"volName":"Classic No-Dupes","num":7,"pegs":4,"colors":6,"allowDupes":false,"secret":[3,4,2,5],"clues":[{"g":[3,5,4,2],"b":1,"w":3},{"g":[4,1,2,0],"b":1,"w":1},{"g":[5,0,4,2],"b":0,"w":3}]},
+  {"id":8,"vol":1,"volName":"Classic No-Dupes","num":8,"pegs":4,"colors":6,"allowDupes":false,"secret":[2,4,5,1],"clues":[{"g":[4,2,5,1],"b":2,"w":2},{"g":[2,0,1,3],"b":1,"w":1},{"g":[5,2,4,0],"b":0,"w":3}]},
+  {"id":9,"vol":1,"volName":"Classic No-Dupes","num":9,"pegs":4,"colors":6,"allowDupes":false,"secret":[3,1,5,2],"clues":[{"g":[2,3,5,1],"b":1,"w":3},{"g":[3,1,2,4],"b":2,"w":1},{"g":[3,4,2,0],"b":1,"w":1}]},
+  {"id":10,"vol":1,"volName":"Classic No-Dupes","num":10,"pegs":4,"colors":6,"allowDupes":false,"secret":[0,4,2,3],"clues":[{"g":[2,0,3,4],"b":0,"w":4},{"g":[5,4,2,1],"b":2,"w":0},{"g":[3,2,0,5],"b":0,"w":3}]},
+  {"id":11,"vol":1,"volName":"Classic No-Dupes","num":11,"pegs":4,"colors":6,"allowDupes":false,"secret":[0,2,4,1],"clues":[{"g":[4,2,1,0],"b":1,"w":3},{"g":[5,2,3,4],"b":1,"w":1},{"g":[5,2,1,4],"b":1,"w":2}]},
+  {"id":12,"vol":1,"volName":"Classic No-Dupes","num":12,"pegs":4,"colors":6,"allowDupes":false,"secret":[2,3,4,0],"clues":[{"g":[2,0,3,4],"b":1,"w":3},{"g":[3,2,4,1],"b":1,"w":2},{"g":[5,1,3,4],"b":0,"w":2}]},
+  {"id":13,"vol":1,"volName":"Classic No-Dupes","num":13,"pegs":4,"colors":6,"allowDupes":false,"secret":[4,5,1,3],"clues":[{"g":[4,3,5,1],"b":1,"w":3},{"g":[4,0,3,2],"b":1,"w":1},{"g":[5,0,2,1],"b":0,"w":2}]},
+  {"id":14,"vol":1,"volName":"Classic No-Dupes","num":14,"pegs":4,"colors":6,"allowDupes":false,"secret":[2,0,3,4],"clues":[{"g":[4,0,2,3],"b":1,"w":3},{"g":[5,2,3,1],"b":1,"w":1},{"g":[0,2,5,1],"b":0,"w":2}]},
+  {"id":15,"vol":1,"volName":"Classic No-Dupes","num":15,"pegs":4,"colors":6,"allowDupes":false,"secret":[4,5,2,3],"clues":[{"g":[0,5,4,3],"b":2,"w":1},{"g":[1,0,2,4],"b":1,"w":1},{"g":[0,1,2,5],"b":1,"w":1}]},
+  {"id":16,"vol":2,"volName":"Classic","num":1,"pegs":4,"colors":6,"allowDupes":true,"secret":[0,4,3,2],"clues":[{"g":[4,4,2,3],"b":1,"w":2},{"g":[0,0,4,0],"b":1,"w":1},{"g":[0,0,2,1],"b":1,"w":1},{"g":[2,0,1,1],"b":0,"w":2}]},
+  {"id":17,"vol":2,"volName":"Classic","num":2,"pegs":4,"colors":6,"allowDupes":true,"secret":[3,0,1,0],"clues":[{"g":[2,5,4,5],"b":0,"w":0},{"g":[2,5,1,0],"b":2,"w":0},{"g":[0,1,2,1],"b":0,"w":2},{"g":[0,1,2,0],"b":1,"w":2}]},
+  {"id":18,"vol":2,"volName":"Classic","num":3,"pegs":4,"colors":6,"allowDupes":true,"secret":[3,3,1,4],"clues":[{"g":[0,2,5,5],"b":0,"w":0},{"g":[1,4,3,1],"b":0,"w":3},{"g":[1,5,4,4],"b":1,"w":1},{"g":[4,0,1,4],"b":2,"w":0}]},
+  {"id":19,"vol":2,"volName":"Classic","num":4,"pegs":4,"colors":6,"allowDupes":true,"secret":[2,4,1,2],"clues":[{"g":[0,5,0,3],"b":0,"w":0},{"g":[2,0,1,0],"b":2,"w":0},{"g":[4,1,5,4],"b":0,"w":2},{"g":[3,0,0,2],"b":1,"w":0}]},
+  {"id":20,"vol":2,"volName":"Classic","num":5,"pegs":4,"colors":6,"allowDupes":true,"secret":[0,3,0,0],"clues":[{"g":[2,4,5,2],"b":0,"w":0},{"g":[2,4,0,0],"b":2,"w":0},{"g":[3,4,5,0],"b":1,"w":1},{"g":[3,1,4,3],"b":0,"w":1}]},
+  {"id":21,"vol":2,"volName":"Classic","num":6,"pegs":4,"colors":6,"allowDupes":true,"secret":[3,4,3,3],"clues":[{"g":[1,2,5,2],"b":0,"w":0},{"g":[0,5,0,4],"b":0,"w":1},{"g":[3,3,0,3],"b":2,"w":1},{"g":[2,3,5,2],"b":0,"w":1}]},
+  {"id":22,"vol":2,"volName":"Classic","num":7,"pegs":4,"colors":6,"allowDupes":true,"secret":[3,3,2,3],"clues":[{"g":[4,4,5,0],"b":0,"w":0},{"g":[3,5,5,3],"b":2,"w":0},{"g":[0,3,1,5],"b":1,"w":0},{"g":[2,2,2,5],"b":1,"w":0}]},
+  {"id":23,"vol":2,"volName":"Classic","num":8,"pegs":4,"colors":6,"allowDupes":true,"secret":[2,2,0,0],"clues":[{"g":[4,5,1,1],"b":0,"w":0},{"g":[5,2,0,4],"b":2,"w":0},{"g":[5,3,1,2],"b":0,"w":1},{"g":[2,3,5,3],"b":1,"w":0}]},
+  {"id":24,"vol":2,"volName":"Classic","num":9,"pegs":4,"colors":6,"allowDupes":true,"secret":[5,5,5,2],"clues":[{"g":[1,4,0,1],"b":0,"w":0},{"g":[0,5,5,0],"b":2,"w":0},{"g":[2,4,1,3],"b":0,"w":1},{"g":[1,4,3,5],"b":0,"w":1}]},
+  {"id":25,"vol":2,"volName":"Classic","num":10,"pegs":4,"colors":6,"allowDupes":true,"secret":[3,0,0,0],"clues":[{"g":[5,1,2,5],"b":0,"w":0},{"g":[3,0,1,5],"b":2,"w":0},{"g":[1,4,3,2],"b":0,"w":1},{"g":[2,2,2,0],"b":1,"w":0}]},
+  {"id":26,"vol":3,"volName":"Super 5-Peg","num":1,"pegs":5,"colors":8,"allowDupes":true,"secret":[2,4,6,7,6],"clues":[{"g":[0,1,5,5,3],"b":0,"w":0},{"g":[2,7,0,4,6],"b":2,"w":2},{"g":[6,6,0,0,7],"b":0,"w":3},{"g":[7,5,6,2,7],"b":1,"w":2},{"g":[0,4,5,5,6],"b":2,"w":0}]},
+  {"id":27,"vol":3,"volName":"Super 5-Peg","num":2,"pegs":5,"colors":8,"allowDupes":true,"secret":[5,4,2,5,4],"clues":[{"g":[6,3,1,7,6],"b":0,"w":0},{"g":[6,5,2,5,3],"b":2,"w":1},{"g":[5,0,2,1,4],"b":3,"w":0},{"g":[5,5,4,2,5],"b":1,"w":3},{"g":[4,1,0,7,4],"b":1,"w":1}]},
+  {"id":28,"vol":3,"volName":"Super 5-Peg","num":3,"pegs":5,"colors":8,"allowDupes":true,"secret":[7,3,6,2,3],"clues":[{"g":[7,5,1,0,4],"b":1,"w":0},{"g":[7,3,1,7,7],"b":2,"w":0},{"g":[3,1,1,6,4],"b":0,"w":2},{"g":[2,6,6,3,7],"b":1,"w":3},{"g":[6,4,5,3,2],"b":0,"w":3}]},
+  {"id":29,"vol":3,"volName":"Super 5-Peg","num":4,"pegs":5,"colors":8,"allowDupes":true,"secret":[3,4,7,6,6],"clues":[{"g":[0,5,1,2,1],"b":0,"w":0},{"g":[4,3,5,7,3],"b":0,"w":3},{"g":[6,2,6,0,0],"b":0,"w":2},{"g":[6,5,7,4,7],"b":1,"w":2},{"g":[7,2,4,2,4],"b":0,"w":2}]},
+  {"id":30,"vol":3,"volName":"Super 5-Peg","num":5,"pegs":5,"colors":8,"allowDupes":true,"secret":[1,1,5,3,1],"clues":[{"g":[5,3,2,3,1],"b":2,"w":1},{"g":[4,0,4,7,6],"b":0,"w":0},{"g":[0,3,0,1,5],"b":0,"w":3},{"g":[1,5,3,0,3],"b":1,"w":2},{"g":[2,6,7,3,7],"b":1,"w":0}]},
+  {"id":31,"vol":3,"volName":"Super 5-Peg","num":6,"pegs":5,"colors":8,"allowDupes":true,"secret":[0,5,6,7,5],"clues":[{"g":[4,2,3,3,1],"b":0,"w":0},{"g":[1,5,3,7,6],"b":2,"w":1},{"g":[7,5,5,0,5],"b":2,"w":2},{"g":[7,4,0,1,0],"b":0,"w":2},{"g":[4,2,0,0,1],"b":0,"w":1}]},
+  {"id":32,"vol":3,"volName":"Super 5-Peg","num":7,"pegs":5,"colors":8,"allowDupes":true,"secret":[7,7,3,3,5],"clues":[{"g":[6,4,2,0,5],"b":1,"w":0},{"g":[0,3,2,0,3],"b":0,"w":2},{"g":[7,2,5,0,0],"b":1,"w":1},{"g":[7,6,1,5,4],"b":1,"w":1},{"g":[6,5,5,3,0],"b":1,"w":1}]},
+  {"id":33,"vol":3,"volName":"Super 5-Peg","num":8,"pegs":5,"colors":8,"allowDupes":true,"secret":[5,7,7,7,3],"clues":[{"g":[2,4,2,0,1],"b":0,"w":0},{"g":[4,7,1,5,3],"b":2,"w":1},{"g":[3,6,3,3,5],"b":0,"w":2},{"g":[0,1,7,5,6],"b":1,"w":1},{"g":[3,7,2,3,0],"b":1,"w":1}]},
+  {"id":34,"vol":3,"volName":"Super 5-Peg","num":9,"pegs":5,"colors":8,"allowDupes":true,"secret":[7,1,5,0,5],"clues":[{"g":[3,6,2,2,4],"b":0,"w":0},{"g":[6,3,1,5,5],"b":1,"w":2},{"g":[3,4,5,7,5],"b":2,"w":1},{"g":[6,4,4,0,0],"b":1,"w":0},{"g":[0,7,4,3,2],"b":0,"w":2}]},
+  {"id":35,"vol":3,"volName":"Super 5-Peg","num":10,"pegs":5,"colors":8,"allowDupes":true,"secret":[5,1,6,5,5],"clues":[{"g":[3,0,4,0,7],"b":0,"w":0},{"g":[5,1,5,4,7],"b":2,"w":1},{"g":[1,5,4,1,2],"b":0,"w":2},{"g":[3,6,7,0,6],"b":0,"w":1},{"g":[1,6,6,3,3],"b":1,"w":1}]}
+];
+  const STORAGE_KEY = 'mastermind_offline_save_v1';
+
+  const COLORS = [
+    { id: 0, name: 'Red',    short: '1', hex: '#ef4444' },
+    { id: 1, name: 'Blue',   short: '2', hex: '#3b82f6' },
+    { id: 2, name: 'Green',  short: '3', hex: '#22c55e' },
+    { id: 3, name: 'Yellow', short: '4', hex: '#eab308' },
+    { id: 4, name: 'Purple', short: '5', hex: '#a855f7' },
+    { id: 5, name: 'Orange', short: '6', hex: '#f97316' },
+    { id: 6, name: 'Cyan',   short: '7', hex: '#06b6d4' },
+    { id: 7, name: 'Pink',   short: '8', hex: '#ec4899' }
+  ];
+
+  // === EXACT MASTERMIND SCORING ENGINE ===
+  function scoreCode(secret, guess, numColors) {
+    const L = secret.length;
+    let b = 0;
+    const cs = new Int8Array(numColors);
+    const cg = new Int8Array(numColors);
+    for (let i = 0; i < L; i++) {
+      if (secret[i] === guess[i]) b++;
+      cs[secret[i]]++;
+      cg[guess[i]]++;
+    }
+    let total = 0;
+    for (let c = 0; c < numColors; c++) total += cs[c] < cg[c] ? cs[c] : cg[c];
+    return { b, w: total - b };
+  }
+
+  // Universe cache per config key (e.g., "4_6_1") for instant Coach & Post-Game Analysis
+  const universeCache = new Map();
+  function getUniverse(L, C, allowDupes) {
+    const key = `${L}_${C}_${allowDupes ? 1 : 0}`;
+    if (universeCache.has(key)) return universeCache.get(key);
+    const out = [];
+    const cur = new Array(L);
+    const used = new Uint8Array(C);
+    function dfs(pos) {
+      if (pos === L) { out.push(cur.slice()); return; }
+      for (let c = 0; c < C; c++) {
+        if (!allowDupes && used[c]) continue;
+        cur[pos] = c;
+        used[c] = 1;
+        dfs(pos + 1);
+        used[c] = 0;
+      }
+    }
+    dfs(0);
+    universeCache.set(key, out);
+    return out;
+  }
+
+  function countRemainingForRows(rows, L, C, allowDupes) {
+    const univ = getUniverse(L, C, allowDupes);
+    if (rows.length === 0) return univ.length;
+    let cnt = 0;
+    for (let i = 0; i < univ.length; i++) {
+      const cand = univ[i];
+      let ok = true;
+      for (let r = 0; r < rows.length; r++) {
+        const sc = scoreCode(cand, rows[r].g, C);
+        if (sc.b !== rows[r].b || sc.w !== rows[r].w) { ok = false; break; }
+      }
+      if (ok) cnt++;
+    }
+    return cnt;
+  }
+
+  // === SAVE DATA ===
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return {
+          theme: p.theme || 'dark',
+          coachOn: !!p.coachOn,
+          showSymbols: p.showSymbols !== false,
+          wins: p.wins || 0,
+          streak: p.streak || 0,
+          records: p.records || {} // { [bookId]: { tries, oneShot } }
+        };
+      }
+    } catch (_) {}
+    return { theme: 'dark', coachOn: false, showSymbols: true, wins: 0, streak: 0, records: {} };
+  }
+  let saveData = loadSave();
+  function persistSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (_) {}
+  }
+
+  // === STATE ===
+  const state = {
+    mode: 'free',         // 'free' | 'book'
+    preset: 'classic',    // 'classic' | 'nodup' | 'super' | 'custom'
+    pegs: 4,
+    colors: 6,
+    allowDupes: true,
+    maxGuesses: 10,
+    bookPuzzle: null,
+    activeBookVol: 1,
+    secret: [],
+    rows: [],             // [{ g: [...], b, w, isClue: bool, remAfter: number|null }]
+    draft: [],            // current input row of length pegs (null or colorId)
+    selectedSlot: 0,
+    gameOver: false,
+    won: false,
+    gaveUp: false,
+    scratch: [],          // colors x pegs: '' | 'x' | 'ok'
+    colorMark: []         // colors: '' | 'in' | 'out'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function resetScratchpad() {
+    state.scratch = Array.from({ length: state.colors }, () => Array(state.pegs).fill(''));
+    state.colorMark = Array(state.colors).fill('');
+  }
+
+  function randomSecret(L, C, allowDupes) {
+    const pool = Array.from({ length: C }, (_, i) => i);
+    const sec = [];
+    for (let i = 0; i < L; i++) {
+      if (allowDupes) {
+        sec.push(Math.floor(Math.random() * C));
+      } else {
+        const idx = Math.floor(Math.random() * pool.length);
+        sec.push(pool.splice(idx, 1)[0]);
+      }
+    }
+    return sec;
+  }
+
+  function startFreeGame(preset, customCfg) {
+    state.mode = 'free';
+    state.preset = preset;
+    state.bookPuzzle = null;
+    if (preset === 'classic') { state.pegs = 4; state.colors = 6; state.allowDupes = true; state.maxGuesses = 10; }
+    else if (preset === 'nodup') { state.pegs = 4; state.colors = 6; state.allowDupes = false; state.maxGuesses = 10; }
+    else if (preset === 'super') { state.pegs = 5; state.colors = 8; state.allowDupes = true; state.maxGuesses = 12; }
+    else if (customCfg) {
+      state.pegs = customCfg.pegs; state.colors = customCfg.colors;
+      state.allowDupes = customCfg.allowDupes; state.maxGuesses = customCfg.maxGuesses;
+    }
+    state.secret = randomSecret(state.pegs, state.colors, state.allowDupes);
+    state.rows = [];
+    state.draft = Array(state.pegs).fill(null);
+    state.selectedSlot = 0;
+    state.gameOver = false;
+    state.won = false;
+    state.gaveUp = false;
+    resetScratchpad();
+    renderAll();
+  }
+
+  function startBookPuzzle(p) {
+    state.mode = 'book';
+    state.bookPuzzle = p;
+    state.activeBookVol = p.vol;
+    state.pegs = p.pegs;
+    state.colors = p.colors;
+    state.allowDupes = p.allowDupes;
+    state.maxGuesses = 4; // up to 4 player attempts (1-shot = ★)
+    state.secret = p.secret.slice();
+    state.rows = p.clues.map(c => ({ g: c.g.slice(), b: c.b, w: c.w, isClue: true, remAfter: null }));
+    state.draft = Array(state.pegs).fill(null);
+    state.selectedSlot = 0;
+    state.gameOver = false;
+    state.won = false;
+    state.gaveUp = false;
+    resetScratchpad();
+    renderAll();
+  }
+
+  // === INPUT & GUESS SUBMISSION ===
+  function placeColor(colorId) {
+    if (state.gameOver) return;
+    if (!state.allowDupes) {
+      const existing = state.draft.indexOf(colorId);
+      if (existing !== -1 && existing !== state.selectedSlot) {
+        showToast('No duplicate colors allowed in this mode.');
+        return;
+      }
+    }
+    state.draft[state.selectedSlot] = colorId;
+    // Advance to next empty slot
+    let next = state.draft.indexOf(null);
+    if (next !== -1) state.selectedSlot = next;
+    else state.selectedSlot = Math.min(state.pegs - 1, state.selectedSlot + 1);
+    renderBoardAndDock();
+    renderCoach();
+  }
+
+  function backspacePeg() {
+    if (state.gameOver) return;
+    if (state.draft[state.selectedSlot] !== null) {
+      state.draft[state.selectedSlot] = null;
+    } else {
+      for (let i = state.pegs - 1; i >= 0; i--) {
+        if (state.draft[i] !== null) {
+          state.draft[i] = null;
+          state.selectedSlot = i;
+          break;
+        }
+      }
+    }
+    renderBoardAndDock();
+    renderCoach();
+  }
+
+  function submitGuess() {
+    if (state.gameOver) return;
+    if (state.draft.includes(null)) {
+      showToast(`Fill all ${state.pegs} slots before submitting.`);
+      return;
+    }
+    const g = state.draft.slice();
+    const { b, w } = scoreCode(state.secret, g, state.colors);
+    state.rows.push({ g, b, w, isClue: false, remAfter: null });
+    state.draft = Array(state.pegs).fill(null);
+    state.selectedSlot = 0;
+
+    const playerTries = state.rows.filter(r => !r.isClue).length;
+    if (b === state.pegs) {
+      state.gameOver = true;
+      state.won = true;
+      saveData.wins++;
+      saveData.streak++;
+      if (state.mode === 'book' && state.bookPuzzle) {
+        const id = state.bookPuzzle.id;
+        const prev = saveData.records[id];
+        const oneShot = playerTries === 1;
+        if (!prev || playerTries < prev.tries) {
+          saveData.records[id] = { tries: playerTries, oneShot };
+        }
+      }
+      computePostGameNarrowing();
+      persistSave();
+    } else if (playerTries >= state.maxGuesses) {
+      state.gameOver = true;
+      state.won = false;
+      saveData.streak = 0;
+      computePostGameNarrowing();
+      persistSave();
+    }
+    renderAll();
+  }
+
+  function computePostGameNarrowing() {
+    // Annotate each non-clue row with exact remaining consistent possibilities after that guess!
+    for (let i = 0; i < state.rows.length; i++) {
+      if (state.rows[i].isClue) continue;
+      state.rows[i].remAfter = countRemainingForRows(state.rows.slice(0, i + 1), state.pegs, state.colors, state.allowDupes);
+    }
+  }
+
+  // === LOGIC COACH (Default OFF) ===
+  function checkDraftConsistency() {
+    if (state.draft.includes(null) || state.rows.length === 0) return null;
+    for (let i = 0; i < state.rows.length; i++) {
+      const r = state.rows[i];
+      const sc = scoreCode(state.draft, r.g, state.colors);
+      if (sc.b !== r.b || sc.w !== r.w) {
+        const label = r.isClue ? `Clue #${i + 1}` : `Row #${i + 1}`;
+        return {
+          rowLabel: label,
+          got: `${sc.b}● ${sc.w}○`,
+          exp: `${r.b}● ${r.w}○`
+        };
+      }
+    }
+    return null;
+  }
+
+  function renderCoach() {
+    const box = $('coachBox');
+    if (!saveData.coachOn) { box.className = 'coach-box'; return; }
+    const rem = countRemainingForRows(state.rows, state.pegs, state.colors, state.allowDupes);
+    const conflict = !state.gameOver ? checkDraftConsistency() : null;
+    box.className = 'coach-box show' + (conflict ? ' conflict' : '');
+    $('coachCountPill').textContent = `${rem.toLocaleString()} consistent code${rem === 1 ? '' : 's'} left`;
+
+    if (state.gameOver) {
+      $('coachHeadText').textContent = '🎓 Logic Coach — Post-Game';
+      $('coachMsg').textContent = 'Each guess row now displays how many consistent codes remained immediately after that guess.';
+    } else if (conflict) {
+      $('coachHeadText').textContent = '🎓 Logic Coach — Inconsistent Draft';
+      $('coachMsg').innerHTML = `Your current draft conflicts with <strong>${conflict.rowLabel}</strong>: if your draft were the secret, ${conflict.rowLabel} would score <strong>${conflict.got}</strong> instead of <strong>${conflict.exp}</strong>. (You may still submit it as an information probe!)`;
+    } else if (!state.draft.includes(null)) {
+      $('coachHeadText').textContent = '🎓 Logic Coach — Consistent!';
+      $('coachMsg').textContent = rem === 1
+        ? 'Your draft matches every clue — and only 1 consistent code exists!'
+        : 'Your current draft is 100% consistent with all previous clues.';
+    } else {
+      $('coachHeadText').textContent = '🎓 Logic Coach — Active';
+      $('coachMsg').textContent = rem === 1
+        ? 'The clues uniquely determine 1 single code! Fill all slots to verify your deduction.'
+        : `Use the clues to narrow down the remaining ${rem.toLocaleString()} possible codes.`;
+    }
+  }
+
+  // === RENDERING ===
+  function renderAll() {
+    renderHeader();
+    renderCoach();
+    renderResultBanner();
+    renderSecretBar();
+    renderBoardAndDock();
+    renderStats();
+    renderScratchpad();
+  }
+
+  function renderHeader() {
+    const isBook = state.mode === 'book';
+    const dupeText = state.allowDupes ? 'Duplicates Allowed' : 'No Duplicates';
+    $('headerSubtitle').textContent = isBook
+      ? `${state.bookPuzzle.volName} #${state.bookPuzzle.num} · ${state.pegs} Pegs · ${state.colors} Colors`
+      : `${state.pegs} Pegs · ${state.colors} Colors · ${state.maxGuesses} Guesses`;
+    $('headerBadge').textContent = isBook ? '✓ Verified Unique' : dupeText;
+
+    $('boardTitle').textContent = isBook
+      ? `${state.bookPuzzle.volName} #${state.bookPuzzle.num}`
+      : (state.preset === 'classic' ? 'Classic Mastermind' : state.preset === 'nodup' ? 'No-Duplicates Mastermind' : state.preset === 'super' ? 'Super Mastermind' : 'Custom Mastermind');
+    $('boardRulePill').textContent = `${state.pegs} Pegs · ${state.colors} Colors · ${dupeText}`;
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === state.preset));
+    $('presetBar').style.display = isBook ? 'none' : 'flex';
+    $('btnOpenBook').style.display = isBook ? 'inline-flex' : 'none';
+    $('btnNewGame').textContent = isBook ? '↺ Reset Puzzle' : '↺ New Code';
+
+    const univSize = getUniverse(state.pegs, state.colors, state.allowDupes).length;
+    $('universeLabel').textContent = `${univSize.toLocaleString()} codes`;
+
+    $('btnCoach').textContent = saveData.coachOn ? '🎓 Coach: ON' : '🎓 Coach: OFF';
+    $('btnCoach').classList.toggle('active-toggle', saveData.coachOn);
+    $('btnSymbols').classList.toggle('active-toggle', saveData.showSymbols);
+
+    const solvedCount = Object.keys(saveData.records).length;
+    $('bookBadge').textContent = `${solvedCount}/${PUZZLE_BOOK.length}`;
+  }
+
+  function renderResultBanner() {
+    const b = $('resultBanner');
+    if (!state.gameOver) { b.className = 'result-banner'; return; }
+    const tries = state.rows.filter(r => !r.isClue).length;
+    b.className = 'result-banner show ' + (state.won ? 'win' : 'loss');
+    if (state.won) {
+      if (state.mode === 'book') {
+        $('resultTitle').textContent = tries === 1 ? '★ One-Shot Deduction!' : `✓ Code Cracked in ${tries} tries!`;
+        $('resultSub').textContent = tries === 1
+          ? 'You deduced the unique secret code on your very first attempt.'
+          : 'Try replaying to nail the one-shot ★ deduction!';
+      } else {
+        $('resultTitle').textContent = `★ Code Cracked in ${tries} Guess${tries === 1 ? '' : 'es'}!`;
+        $('resultSub').textContent = 'Check the green numbers on each row to see how many possibilities every guess eliminated.';
+      }
+    } else {
+      $('resultTitle').textContent = state.gaveUp ? 'Secret Code Revealed' : 'Out of Guesses!';
+      $('resultSub').textContent = 'The secret code is revealed above. Check each row’s narrowing count and try another!';
+    }
+    $('btnResultNext').textContent = (state.mode === 'book' && state.bookPuzzle && state.bookPuzzle.id < PUZZLE_BOOK.length)
+      ? 'Next Puzzle →' : 'Play Again →';
+  }
+
+  function renderSecretBar() {
+    const bar = $('secretBar');
+    bar.className = 'secret-bar' + (state.gameOver ? (state.won ? ' revealed-win' : ' revealed-loss') : '');
+    $('secretLbl').textContent = state.gameOver ? 'Secret Code (Revealed)' : 'Secret Code (Hidden)';
+    const wrap = $('secretPegs');
+    wrap.innerHTML = '';
+    for (let i = 0; i < state.pegs; i++) {
+      const p = document.createElement('div');
+      if (state.gameOver) {
+        const c = COLORS[state.secret[i]];
+        p.className = 'peg filled';
+        p.style.background = c.hex;
+        p.style.borderColor = 'rgba(255,255,255,0.45)';
+        p.textContent = saveData.showSymbols ? c.short : '';
+        p.title = c.name;
+      } else {
+        p.className = 'peg secret-hidden';
+        p.textContent = '?';
+      }
+      wrap.appendChild(p);
+    }
+  }
+
+  function renderFeedbackHtml(b, w, remAfter) {
+    const L = state.pegs;
+    let dots = '';
+    for (let i = 0; i < L; i++) {
+      const cls = i < b ? 'exact' : (i < b + w ? 'mis' : '');
+      dots += `<span class="fb-dot ${cls}"></span>`;
+    }
+    const remHtml = (remAfter !== null && remAfter !== undefined)
+      ? `<span class="fb-rem" title="Consistent codes remaining after this guess">→ ${remAfter.toLocaleString()}</span>`
+      : '';
+    return `
+      <div class="fb-wrap" title="${b} Exact (right color & slot), ${w} Misplaced (right color, wrong slot)">
+        <div class="fb-text">
+          <span>${b}● ${w}○</span>
+          ${remHtml}
+        </div>
+        <div class="fb-grid ${L === 5 ? 'pegs5' : ''}">${dots}</div>
+      </div>
+    `;
+  }
+
+  function renderBoardAndDock() {
+    const container = $('boardRows');
+    container.innerHTML = '';
+
+    // 1. Submitted & Clue Rows
+    let guessIdx = 0;
+    state.rows.forEach((r, idx) => {
+      const row = document.createElement('div');
+      row.className = 'guess-row' + (r.isClue ? ' clue-row' : '');
+      const numLabel = r.isClue ? `C${idx + 1}` : `#${++guessIdx}`;
+      let pegsHtml = '<div class="pegs-row">';
+      for (let i = 0; i < state.pegs; i++) {
+        const c = COLORS[r.g[i]];
+        pegsHtml += `<div class="peg filled" style="background:${c.hex};border-color:rgba(255,255,255,0.28);" title="${c.name}">${saveData.showSymbols ? c.short : ''}</div>`;
+      }
+      pegsHtml += '</div>';
+      row.innerHTML = `<span class="row-num ${r.isClue ? 'clue-tag' : ''}">${numLabel}</span>${pegsHtml}${renderFeedbackHtml(r.b, r.w, r.remAfter)}`;
+      container.appendChild(row);
+    });
+
+    // 2. Active Input Row (if game ongoing)
+    if (!state.gameOver) {
+      const active = document.createElement('div');
+      active.className = 'guess-row active-input';
+      const nextNum = state.rows.filter(r => !r.isClue).length + 1;
+      const numSpan = document.createElement('span');
+      numSpan.className = 'row-num';
+      numSpan.style.color = 'var(--accent)';
+      numSpan.textContent = `#${nextNum}`;
+      active.appendChild(numSpan);
+
+      const pegsDiv = document.createElement('div');
+      pegsDiv.className = 'pegs-row';
+      for (let i = 0; i < state.pegs; i++) {
+        const slot = document.createElement('div');
+        const cid = state.draft[i];
+        slot.className = 'peg active-slot' + (cid !== null ? ' filled' : '') + (i === state.selectedSlot ? ' selected' : '');
+        if (cid !== null) {
+          slot.style.background = COLORS[cid].hex;
+          slot.style.borderColor = i === state.selectedSlot ? 'var(--accent)' : 'rgba(255,255,255,0.35)';
+          slot.textContent = saveData.showSymbols ? COLORS[cid].short : '';
+          slot.title = `Slot ${i + 1}: ${COLORS[cid].name} (tap to select or clear)`;
+        } else {
+          slot.textContent = String(i + 1);
+          slot.style.color = 'var(--text-dim)';
+          slot.style.textShadow = 'none';
+          slot.style.fontSize = '11px';
+        }
+        slot.addEventListener('click', () => {
+          if (state.selectedSlot === i && state.draft[i] !== null) {
+            state.draft[i] = null;
+          } else {
+            state.selectedSlot = i;
+          }
+          renderBoardAndDock();
+          renderCoach();
+        });
+        pegsDiv.appendChild(slot);
+      }
+      active.appendChild(pegsDiv);
+
+      const hint = document.createElement('div');
+      hint.className = 'fb-wrap';
+      hint.innerHTML = `<span style="font-size:11px;color:var(--accent);font-weight:700;">Active</span>`;
+      active.appendChild(hint);
+      container.appendChild(active);
+
+      // 3. Remaining empty rows preview (up to 3 in Classic Play so board isn't huge on mobile)
+      const usedTries = state.rows.filter(r => !r.isClue).length + 1;
+      const previewLeft = Math.min(state.maxGuesses - usedTries, state.mode === 'book' ? 2 : 3);
+      for (let k = 0; k < previewLeft; k++) {
+        const er = document.createElement('div');
+        er.className = 'guess-row empty-future';
+        let ep = '<div class="pegs-row">';
+        for (let i = 0; i < state.pegs; i++) ep += `<div class="peg"></div>`;
+        ep += '</div>';
+        er.innerHTML = `<span class="row-num">#${usedTries + k + 1}</span>${ep}<div class="fb-wrap"></div>`;
+        container.appendChild(er);
+      }
+    }
+
+    // Palette
+    const pal = $('palette');
+    pal.innerHTML = '';
+    for (let c = 0; c < state.colors; c++) {
+      const col = COLORS[c];
+      const btn = document.createElement('button');
+      const alreadyUsed = !state.allowDupes && state.draft.includes(c);
+      btn.className = 'pal-btn' + (alreadyUsed ? ' used-nodup' : '');
+      btn.style.background = col.hex;
+      btn.textContent = saveData.showSymbols ? col.short : '';
+      btn.title = `${col.name} (key ${col.short})`;
+      btn.disabled = state.gameOver;
+      btn.addEventListener('click', () => placeColor(c));
+      pal.appendChild(btn);
+    }
+
+    $('btnSubmit').disabled = state.gameOver || state.draft.includes(null);
+    $('btnBackspace').disabled = state.gameOver;
+    $('btnClearRow').disabled = state.gameOver;
+    $('btnGiveUp').disabled = state.gameOver;
+  }
+
+  function renderStats() {
+    const tries = state.rows.filter(r => !r.isClue).length;
+    $('statGuesses').textContent = `${tries} / ${state.maxGuesses}`;
+    $('statGuessesLbl').textContent = state.mode === 'book' ? 'Attempts' : 'Guesses';
+    $('statWins').textContent = saveData.wins;
+    $('statStreak').textContent = saveData.streak;
+  }
+
+  function renderScratchpad() {
+    const head = $('scratchHead');
+    let hHtml = `<th style="text-align:left;padding-left:6px;">Color</th>`;
+    for (let s = 0; s < state.pegs; s++) hHtml += `<th>Slot ${s + 1}</th>`;
+    head.innerHTML = hHtml;
+
+    const body = $('scratchBody');
+    body.innerHTML = '';
+    for (let c = 0; c < state.colors; c++) {
+      const col = COLORS[c];
+      const tr = document.createElement('tr');
+      const tdName = document.createElement('td');
+      const cBtn = document.createElement('button');
+      const cm = state.colorMark[c];
+      cBtn.className = 'sc-color-btn' + (cm === 'out' ? ' color-out' : cm === 'in' ? ' color-in' : '');
+      cBtn.innerHTML = `<span class="sc-dot" style="background:${col.hex}"></span><span>${col.short} ${col.name}</span>`;
+      cBtn.title = 'Click to cycle: Neutral → Out of code (✕ all) → In code';
+      cBtn.addEventListener('click', () => {
+        if (state.colorMark[c] === '') {
+          state.colorMark[c] = 'out';
+          for (let s = 0; s < state.pegs; s++) state.scratch[c][s] = 'x';
+        } else if (state.colorMark[c] === 'out') {
+          state.colorMark[c] = 'in';
+          for (let s = 0; s < state.pegs; s++) if (state.scratch[c][s] === 'x') state.scratch[c][s] = '';
+        } else {
+          state.colorMark[c] = '';
+        }
+        renderScratchpad();
+      });
+      tdName.appendChild(cBtn);
+      tr.appendChild(tdName);
+
+      for (let s = 0; s < state.pegs; s++) {
+        const td = document.createElement('td');
+        const btn = document.createElement('button');
+        const v = state.scratch[c][s];
+        btn.className = 'sc-cell' + (v === 'x' ? ' elim' : v === 'ok' ? ' conf' : '');
+        btn.textContent = v === 'x' ? '✕' : (v === 'ok' ? '✓' : '·');
+        btn.addEventListener('click', () => {
+          state.scratch[c][s] = v === '' ? 'x' : (v === 'x' ? 'ok' : '');
+          if (state.scratch[c][s] === 'ok') state.colorMark[c] = 'in';
+          renderScratchpad();
+        });
+        td.appendChild(btn);
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+  }
+
+  // === PUZZLE BOOK MODAL ===
+  function renderBookModal() {
+    document.querySelectorAll('#bookVolTabs button').forEach(b => {
+      b.className = Number(b.dataset.vol) === state.activeBookVol ? 'primary' : '';
+    });
+    const list = PUZZLE_BOOK.filter(p => p.vol === state.activeBookVol);
+    const solved = list.filter(p => saveData.records[p.id]).length;
+    const oneShots = list.filter(p => saveData.records[p.id] && saveData.records[p.id].oneShot).length;
+    $('bookProgressText').textContent = `${solved} / ${list.length} solved in this volume · ★ ${oneShots} One-Shot deductions`;
+
+    const grid = $('bookGrid');
+    grid.innerHTML = '';
+    for (const p of list) {
+      const rec = saveData.records[p.id];
+      const btn = document.createElement('button');
+      btn.className = 'book-card' + (state.bookPuzzle && state.bookPuzzle.id === p.id ? ' current' : '') + (rec ? ' solved' : '');
+      const status = rec ? (rec.oneShot ? '★ 1-shot' : `✓ ${rec.tries} tries`) : '—';
+      btn.innerHTML = `
+        <div class="bc-top">
+          <span>#${p.num}</span>
+          <span style="font-family:var(--font-mono);font-size:11px;color:${rec ? 'var(--ok)' : 'var(--text-dim)'};">${status}</span>
+        </div>
+        <div class="bc-sub">${p.clues.length} minimal clues · ${p.pegs}×${p.colors}</div>
+      `;
+      btn.addEventListener('click', () => {
+        startBookPuzzle(p);
+        closeModal('bookModal');
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  // === MODALS & EVENTS ===
+  function openModal(id) {
+    if (id === 'bookModal') renderBookModal();
+    if (id === 'syncModal') $('syncBox').value = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, wins: saveData.wins, streak: saveData.streak, records: saveData.records }))));
+    $(id).classList.add('open');
+  }
+  function closeModal(id) { $(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); }));
+
+  document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+    const m = b.dataset.mode;
+    if (m === 'book') {
+      if (state.mode !== 'book') startBookPuzzle(state.bookPuzzle || PUZZLE_BOOK[0]);
+      openModal('bookModal');
+    } else if (state.mode !== 'free') {
+      startFreeGame(state.preset);
+    }
+  }));
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => {
+    const pr = b.dataset.preset;
+    if (pr === 'custom') openModal('customModal');
+    else startFreeGame(pr);
+  }));
+  $('btnStartCustom').addEventListener('click', () => {
+    const cfg = {
+      pegs: Number($('custPegs').value),
+      colors: Number($('custColors').value),
+      allowDupes: $('custDupes').value === '1',
+      maxGuesses: Number($('custMax').value)
+    };
+    closeModal('customModal');
+    startFreeGame('custom', cfg);
+  });
+
+  document.querySelectorAll('#bookVolTabs button').forEach(b => b.addEventListener('click', () => {
+    state.activeBookVol = Number(b.dataset.vol);
+    renderBookModal();
+  }));
+
+  $('btnOpenBook').addEventListener('click', () => openModal('bookModal'));
+  $('btnNewGame').addEventListener('click', () => {
+    if (state.mode === 'book' && state.bookPuzzle) startBookPuzzle(state.bookPuzzle);
+    else startFreeGame(state.preset, { pegs: state.pegs, colors: state.colors, allowDupes: state.allowDupes, maxGuesses: state.maxGuesses });
+  });
+  $('btnResultNext').addEventListener('click', () => {
+    if (state.mode === 'book' && state.bookPuzzle) {
+      const next = PUZZLE_BOOK.find(p => p.id === state.bookPuzzle.id + 1);
+      startBookPuzzle(next || state.bookPuzzle);
+    } else {
+      startFreeGame(state.preset, { pegs: state.pegs, colors: state.colors, allowDupes: state.allowDupes, maxGuesses: state.maxGuesses });
+    }
+  });
+
+  $('btnSubmit').addEventListener('click', submitGuess);
+  $('btnBackspace').addEventListener('click', backspacePeg);
+  $('btnClearRow').addEventListener('click', () => {
+    if (state.gameOver) return;
+    state.draft = Array(state.pegs).fill(null);
+    state.selectedSlot = 0;
+    renderBoardAndDock();
+    renderCoach();
+  });
+  $('btnGiveUp').addEventListener('click', () => {
+    if (!state.gameOver && confirm('Reveal the secret code?')) {
+      state.gameOver = true; state.won = false; state.gaveUp = true;
+      saveData.streak = 0;
+      computePostGameNarrowing();
+      persistSave();
+      renderAll();
+    }
+  });
+  $('btnResetScratch').addEventListener('click', () => { resetScratchpad(); renderScratchpad(); });
+
+  $('btnCoach').addEventListener('click', () => {
+    saveData.coachOn = !saveData.coachOn;
+    persistSave();
+    renderHeader();
+    renderCoach();
+  });
+  $('btnSymbols').addEventListener('click', () => {
+    saveData.showSymbols = !saveData.showSymbols;
+    persistSave();
+    renderAll();
+  });
+  $('btnRules').addEventListener('click', () => openModal('rulesModal'));
+  $('btnSync').addEventListener('click', () => openModal('syncModal'));
+  $('btnTheme').addEventListener('click', () => {
+    saveData.theme = saveData.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', saveData.theme);
+    $('btnTheme').textContent = saveData.theme === 'dark' ? '☀️' : '🌙';
+    persistSave();
+  });
+
+  // Keyboard controls
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); return; }
+    if (document.querySelector('.modal-backdrop.open') || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+    if (e.key >= '1' && e.key <= '8') {
+      const idx = Number(e.key) - 1;
+      if (idx < state.colors) placeColor(idx);
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      backspacePeg();
+    } else if (e.key === 'Enter') {
+      submitGuess();
+    }
+  });
+
+  // Sync handlers
+  function mergeSync(obj) {
+    if (typeof obj.wins === 'number') saveData.wins = Math.max(saveData.wins, obj.wins);
+    let n = 0;
+    for (const [id, r] of Object.entries(obj.records || {})) {
+      if (!r || typeof r.tries !== 'number') continue;
+      const prev = saveData.records[id];
+      if (!prev || r.tries < prev.tries) { saveData.records[id] = r; n++; }
+    }
+    persistSave();
+    renderAll();
+    return n;
+  }
+  $('btnCopySync').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('syncBox').value); showToast('Save code copied!'); }
+    catch (_) { $('syncBox').select(); document.execCommand('copy'); showToast('Save code copied!'); }
+  });
+  $('btnMergeSync').addEventListener('click', () => {
+    try {
+      const raw = $('syncBox').value.trim();
+      const parsed = JSON.parse(raw.startsWith('{') ? raw : decodeURIComponent(escape(atob(raw))));
+      showToast(`Merged ${mergeSync(parsed)} puzzle records!`);
+      closeModal('syncModal');
+    } catch (_) { showToast('Invalid save code.'); }
+  });
+  $('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ v: 1, wins: saveData.wins, streak: saveData.streak, records: saveData.records }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mastermind-progress.json'; a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $('btnImportJson').addEventListener('click', () => $('fileImport').click());
+  $('fileImport').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { try { showToast(`Imported ${mergeSync(JSON.parse(rd.result))} records!`); closeModal('syncModal'); } catch (_) { showToast('Invalid JSON file.'); } };
+    rd.readAsText(f);
+  });
+  $('btnResetAll').addEventListener('click', () => {
+    if (confirm('Erase all Mastermind stats and Puzzle Book completions?')) {
+      saveData.wins = 0; saveData.streak = 0; saveData.records = {};
+      persistSave(); renderAll(); closeModal('syncModal');
+    }
+  });
+
+  // === BOOT ===
+  if ((location.protocol === 'https:' || location.protocol === 'http:') && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+  }
+  document.documentElement.setAttribute('data-theme', saveData.theme);
+  $('btnTheme').textContent = saveData.theme === 'dark' ? '☀️' : '🌙';
+  startFreeGame('classic');
+})();
+</script>
+</body>
+</html>
